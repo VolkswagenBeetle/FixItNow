@@ -1,0 +1,33 @@
+#include "Tehnician.h"
+#include <vector>
+
+Tehnician::Tehnician() : Angajat(){}
+
+Tehnician::Tehnician(string n, string p, string c,
+                int d[], string o)
+          :Angajat(n, p, c, d, o){}
+
+void Tehnician::adauga_lista_electrocasnice(string s)
+{
+    lista_electrocasnice.push_back(s);
+}
+
+const vector<string> &Tehnician::get_lista_electrocasnice() const
+{
+    return lista_electrocasnice;
+}
+
+const double Tehnician::get_salariu() const
+{
+    double sum = Angajat::get_salariu();
+    return sum;
+    //DE ADAUGAT BONUS REPARATIE
+} 
+
+void Tehnician::afisare(ostream &o) const
+{
+    Angajat::afisare(o);
+    o << "Lista Electrocasnice: ";
+    for (const auto& i : lista_electrocasnice)
+        o << i << ", ";
+}
