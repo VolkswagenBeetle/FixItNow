@@ -1,0 +1,10 @@
+# Fisiere compilate
+*.o
+*.exe
+*.out
+build/
+bin/
+
+.vscode/
+
+.DS_Store
