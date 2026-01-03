@@ -1,7 +1,7 @@
 #include <vector>
 #include "Angajat.h"
 
-class Tehnician : Angajat
+class Tehnician : public Angajat
 {
     private:
         vector<string> lista_electrocasnice;

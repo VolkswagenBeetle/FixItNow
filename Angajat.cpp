@@ -14,10 +14,7 @@ void Angajat::set_data_angajare(int d[3])
         data_angajare[i] = d[i];
 }
 
-Angajat::Angajat() : ID(current_ID++), nume(""), prenume(""), CNP(0), oras_domiciliu("")
-{
-    set_data_angajare(NULL);
-}
+Angajat::Angajat() : ID(current_ID++), nume(""), prenume(""), CNP(""), oras_domiciliu(""){}
 
 Angajat::Angajat(string n, string p, string c, int d[], string o) 
         :ID(current_ID++), nume(n), prenume(p), CNP(c), oras_domiciliu(o)
@@ -27,10 +24,7 @@ Angajat::Angajat(string n, string p, string c, int d[], string o)
     //DE FACUT EXCEPTIONS(nume,pren,varsta)
 }
 
-Angajat::~Angajat()
-{
-    current_ID--;
-}
+Angajat::~Angajat(){}
 
 int Angajat::get_vechime_ani() const
 {
@@ -45,7 +39,7 @@ int Angajat::get_vechime_ani() const
 
 const double Angajat::get_bonusFidelitate() const
 {
-    return 0.05 * int(get_vechime_ani() / 3);
+    return 0.05 * int(get_vechime_ani() / 3 * SALARIU_BAZA);
 }
 
 const double Angajat::get_salariu() const
@@ -62,7 +56,7 @@ void Angajat::afisare(ostream &o) const
     o << "Nume: " << nume << ' ' << prenume << endl;
     o << "CNP: " << CNP << endl;
     o << "Data Angajare: ";
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < 3; i++)
         o << data_angajare[i] << '.';
     o << endl;
     o << "Domiciliu: "<< oras_domiciliu << endl;

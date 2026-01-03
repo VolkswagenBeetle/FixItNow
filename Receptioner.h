@@ -1,7 +1,7 @@
 #include "Angajat.h"
 #include <vector>
 
-class Receptioner : Angajat
+class Receptioner : public Angajat
 {
     private:
         vector<int> lista_ID;

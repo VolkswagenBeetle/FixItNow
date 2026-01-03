@@ -1,6 +1,6 @@
 #include "Angajat.h"
 
-class Supervizor : Angajat
+class Supervizor : public Angajat
 {
     public:
         Supervizor();
