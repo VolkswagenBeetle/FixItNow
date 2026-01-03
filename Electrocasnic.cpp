@@ -14,6 +14,16 @@ void Electrocasnic::afisare(ostream& o) const
     o << "Pret catalog: " << pret << endl;
 }
 
+int Electrocasnic::calculeaza_vechime()
+{
+    time_t now = time(0); //nr de secunde de la Unix Epoch
+    tm *time_now = localtime(&now); //conversia
+    int vechime = time_now->tm_year + 1900 - an_fabricatie;
+    if (vechime <= 0)
+        return 1;
+    return vechime;
+}
+
 ostream& operator<<(ostream& o, const Electrocasnic& e)
 {
     e.afisare(o);

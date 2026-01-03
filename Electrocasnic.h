@@ -19,5 +19,6 @@ class Electrocasnic
         string getMarca() const {return marca;}
         string getModel() const {return model;}
         virtual void afisare(ostream &o) const;
+        int calculeaza_vechime();
         friend ostream& operator<<(ostream& o, const Electrocasnic& e);
 };
