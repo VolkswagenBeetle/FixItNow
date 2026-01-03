@@ -19,6 +19,9 @@ class Angajat
         const int SALARIU_BAZA = 4000;
 
     public:
+        int get_ID(){return ID;};
+        string get_nume(){return nume;};
+        string get_prenume(){return prenume;};
         void set_nume(string);
         void set_data_angajare(int[]);
         bool CNP_valid(const string& c);

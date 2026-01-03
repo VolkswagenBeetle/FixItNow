@@ -1,124 +1,84 @@
 #include <iostream>
 #include <vector>
 #include <string>
-#include <stdexcept> // Necesar pentru std::exception, std::invalid_argument
+#include <thread> // Pentru sleep (optional, daca vrei pauza reala)
+#include <chrono> // Pentru unitati de timp
 
-// Includem headerele claselor
-#include "Receptioner.h"
+#include "Cerere.h"
 #include "Tehnician.h"
-#include "Supervizor.h"
 #include "Frigider.h"
 #include "Televizor.h"
-#include "MasinaSpalat.h"
 
 using namespace std;
 
 int main() {
-    cout << "==========================================\n";
-    cout << "   TESTARE INITIALA - FIX IT NOW SERVICE  \n";
-    cout << "==========================================\n\n";
+    cout << "=== TESTARE LOGICA CERERE SI SIMULARE ===\n\n";
 
-    // --- 1. TESTARE ANGAJATI (Polimorfism cu Exceptii) ---
-    cout << "--- GENERARE ECHIPA ---\n";
+    // 1. Pregatim un Tehnician (avem nevoie de el pentru asignare)
+    int dataAngajare[] = {15, 3, 2020};
+    Tehnician* t1 = new Tehnician("Ionescu", "Vasile", "1860314289003", dataAngajare, "Bucuresti");
+
+    // ==========================================================
+    // CAZUL 1: CERERE VALIDA (Frigider vechi, Complexitate medie)
+    // ==========================================================
+    cout << "--- SCENARIU 1: Reparatie Standard ---\n";
     
-    vector<Angajat*> echipa;
-
-    // Date ajutatoare
-    int dataVechime[] = {10, 1, 2020}; 
-    int dataNou[] = {1, 1, 2024};
-
-    // -------------------------------------------------------------
-    // TENTATIVA 1: Receptioner Valid
-    // -------------------------------------------------------------
-    try {
-        Receptioner* r1 = new Receptioner("Popescu", "Maria", "1901102412383", dataVechime, "Ploiesti");
-        r1->adauga_lista_ID(101);
-        r1->adauga_lista_ID(102);
-        echipa.push_back(r1);
-        cout << "[OK] Angajat adaugat: Popescu Maria\n";
-    }
-    catch (const exception& e) {
-        cerr << "[EROARE] Nu s-a putut angaja Receptionerul: " << e.what() << endl;
-    }
-
-    // -------------------------------------------------------------
-    // TENTATIVA 2: Tehnician Valid
-    // -------------------------------------------------------------
-    try {
-        Tehnician* t1 = new Tehnician("Ionescu", "Vlad", "1901102197643", dataNou, "Bucuresti");
-        t1->adauga_lista_electrocasnice("Televizor");
-        t1->adauga_lista_electrocasnice("Frigider");
-        echipa.push_back(t1);
-        cout << "[OK] Angajat adaugat: Ionescu Vlad\n";
-    }
-    catch (const exception& e) {
-        cerr << "[EROARE] Nu s-a putut angaja Tehnicianul: " << e.what() << endl;
-    }
-
-    // -------------------------------------------------------------
-    // TENTATIVA 3: Supervizor Valid
-    // -------------------------------------------------------------
-    try {
-        Supervizor* s1 = new Supervizor("Georgescu", "Ioana", "1901102192652", dataVechime, "Bucuresti");
-        echipa.push_back(s1);
-        cout << "[OK] Angajat adaugat: Georgescu Ioana\n";
-    }
-    catch (const exception& e) {
-        cerr << "[EROARE] Nu s-a putut angaja Supervizorul: " << e.what() << endl;
-    }
-
-    // -------------------------------------------------------------
-    // TENTATIVA 4: Angajat INVALID (Testare Error Handling)
-    // -------------------------------------------------------------
-    try {
-        cout << "-> Incercam adaugarea unui angajat cu CNP gresit (scurt)...\n";
-        // CNP "123" este invalid
-        Tehnician* tInvalid = new Tehnician("Test", "Eroare", "123", dataNou, "Bucuresti");
-        echipa.push_back(tInvalid); // Aici nu se ajunge daca new arunca exceptie
-    }
-    catch (const exception& e) {
-        // Programul prinde eroarea si continua, nu da crash!
-        cerr << "[EROARE] Nu s-a putut angaja Tehnicianul de test: " << e.what() << endl;
-    }
-
-    cout << "------------------------------------------\n";
-
-    // AFISARE ECHIPA EXISTENTA
-    cout << "\n--- LISTA ANGAJATI VALIDATI ---\n";
-    for (auto* angajat : echipa) {
-        cout << *angajat; 
-        cout << "------------------------------------------\n";
-    }
-
-    cout << "\nOBSERVATII SALARII:\n";
-    cout << "Receptioner (Ploiesti, 2020): Baza(4000) + Fidelitate(2*5%=400) + Transport(400) = 4800 RON\n";
-    cout << "Tehnician (Bucuresti, 2024): Baza(4000) = 4000 RON\n";
-    cout << "Supervizor (Bucuresti, 2020): Baza(4000) + Fidelitate(400) + Conducere(800) = 5200 RON\n";
+    // Frigider din 2016 (Vechime aprox 10 ani in 2026) -> Durata mare
+    Electrocasnic* frigider = new Frigider("Arctic", "OldModel", 2016, 1000.0, true);
     
-    // --- 2. TESTARE ELECTROCASNICE ---
-    cout << "\n\n--- GENERARE ELECTROCASNICE ---\n";
+    // Complexitate 2
+    // Calcul estimat: Vechime (10) * Complexitate (2) = 20 ticuri durata
+    Cerere* cerere1 = new Cerere(frigider, 2);
+
+    // Afisam starea initiala
+    cout << "[Initial] " << *cerere1; 
+
+    // Asignam tehnicianul
+    cout << "\n-> Asignam tehnicianul Ionescu Vasile...\n";
+    cerere1->asigneaza_tehnician(t1);
     
-    vector<Electrocasnic*> aparate;
+    cout << "[Dupa Asignare] " << *cerere1;
 
-    // Putem pune si aici try-catch daca facem validari la Electrocasnice in viitor
+    // Simulam trecerea timpului (procesam ticurile)
+    cout << "\n-> Incepe reparatia (Simulare rapida)...\n";
+    while (cerere1->get_status() != "FINALIZATA") {
+        cerere1->proceseaza_tic();
+        
+        // Afisam din cand in cand sau doar la final
+        // Daca vrei sa vezi live scaderea, decomenteaza linia de mai jos:
+        // cout << "Tic procesat... Ramas: " << cerere1->getTimpRamas() << endl; 
+    }
+
+    cout << "[Final] " << *cerere1;
+    cout << "STATUS FINAL: " << cerere1->get_status() << endl;
+
+
+    // ==========================================================
+    // CAZUL 2: CERERE IMPOSIBILA (Complexitate 0)
+    // ==========================================================
+    cout << "\n\n--- SCENARIU 2: Aparat Ireparabil ---\n";
+
+    Electrocasnic* tv = new Televizor("Samsung", "Broken", 2023, 2000.0, 108);
+    
+    // Complexitate 0 inseamna ireparabil
+    Cerere* cerere2 = new Cerere(tv, 0);
+
+    cout << *cerere2; // Ar trebui sa afiseze status IMPOSIBILA
+
+    cout << "-> Incercam sa asignam fortat un tehnician...\n";
     try {
-        aparate.push_back(new Frigider("Arctic", "AK60", 2018, 1200.0, true));
-        aparate.push_back(new Televizor("Samsung", "QLED 4K", 2022, 3500.0, 138.5));
-        aparate.push_back(new MasinaSpalat("Whirlpool", "Supreme", 2021, 1800.0, 9.0));
-    } catch (const exception& e) {
-        cerr << "Eroare la electrocasnice: " << e.what() << endl;
+        cerere2->asigneaza_tehnician(t1);
+    }
+    catch (const exception& e) {
+        cout << "[EXCEPTIE PRINSA] " << e.what() << endl;
     }
 
-    // AFISARE APARATE
-    for (auto* aparat : aparate) {
-        cout << *aparat;
-        cout << "Tip returnat de getTip(): " << aparat->getTip() << endl;
-        cout << "..........................................\n";
-    }
-
-    // --- 3. CLEANUP (Stergere memorie) ---
-    for (auto* a : echipa) delete a;
-    for (auto* el : aparate) delete el;
+    // ==========================================================
+    // CLEANUP
+    // ==========================================================
+    delete t1;
+    delete cerere1; // Asta sterge automat si frigiderul din interior
+    delete cerere2; // Asta sterge automat si tv-ul
 
     return 0;
 }

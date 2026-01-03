@@ -10,6 +10,7 @@ class Cerere
     private:
         static int current_ID;
         const int ID;
+        string status;
         Tehnician* tehnician_asignat;
         Electrocasnic* ec;
         string timestamp;
@@ -18,8 +19,12 @@ class Cerere
         double timp_ramas;
         double pret;
     public:
+        string get_status(){return status;};
         double calculeaza_ETA(){return (ec->calculeaza_vechime() * complexitate);}
         double calculeaza_pret(){return (ec->getPret() * ETA);}
         Cerere(Electrocasnic*, int);
         ~Cerere();
+        void asigneaza_tehnician(Tehnician*);
+        void proceseaza_tic();
+        friend ostream& operator<<(ostream& o, const Cerere& c);
 };  
