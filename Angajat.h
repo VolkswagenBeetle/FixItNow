@@ -21,6 +21,7 @@ class Angajat
     public:
         void set_nume(string);
         void set_data_angajare(int[]);
+        bool CNP_valid(const string& c);
         Angajat();
         Angajat(string, string, string,
                 int[], string );

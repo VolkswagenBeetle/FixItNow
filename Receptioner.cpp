@@ -24,7 +24,13 @@ void Receptioner::afisare(ostream &o) const
 {
     Angajat::afisare(o);
     o << "Lista ID: ";
+    bool primul = true;
     for (const auto& i : lista_ID)
-        o << i << ", ";
+    {
+        if(!primul)
+            o << ", ";
+        o << i;
+        primul = false;
+    }
     o << endl;
 }

@@ -28,6 +28,13 @@ void Tehnician::afisare(ostream &o) const
 {
     Angajat::afisare(o);
     o << "Lista Electrocasnice: ";
+    bool primul = true;
     for (const auto& i : lista_electrocasnice)
-        o << i << ", ";
+    {
+        if(!primul)
+            o << ", ";
+        o << i;
+        primul = false;
+    }
+    o << endl;
 }

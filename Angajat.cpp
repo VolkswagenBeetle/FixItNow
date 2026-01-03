@@ -14,13 +14,43 @@ void Angajat::set_data_angajare(int d[3])
         data_angajare[i] = d[i];
 }
 
+bool Angajat::CNP_valid(const string& c)
+{
+    int CIFRE_CONTROL[12] = {2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9}; //constanta oficiala
+    int s = 0;
+    if (c.size() != 13)
+        return false;
+    for (int i = 0; i < 13; i++)
+        if(c[i] < '0' || c[i]> '9')
+        return false;
+    for (int i = 0; i < 12; i++)
+    {
+        s += (c[i] - '0') * CIFRE_CONTROL[i];
+    }
+    if (s % 11 < 10)
+        if (c[12] - '0' == s % 11)
+            return true;
+        else
+            return false;
+    else
+        if (c[12] - '0' == 1)
+            return true;
+    return false;
+}
+
 Angajat::Angajat() : ID(current_ID++), nume(""), prenume(""), CNP(""), oras_domiciliu(""){}
 
 Angajat::Angajat(string n, string p, string c, int d[], string o) 
-        :ID(current_ID++), nume(n), prenume(p), CNP(c), oras_domiciliu(o)
+        :ID(current_ID++), nume(n), prenume(p), oras_domiciliu(o)
 {
     set_data_angajare(d);
-    //DE FACUT CNP
+    if (CNP_valid(c))
+        CNP = c;
+    else
+    {
+        current_ID--; 
+        throw invalid_argument("CNP invalid: " + c);
+    }
     //DE FACUT EXCEPTIONS(nume,pren,varsta)
 }
 
@@ -57,7 +87,11 @@ void Angajat::afisare(ostream &o) const
     o << "CNP: " << CNP << endl;
     o << "Data Angajare: ";
     for (int i = 0; i < 3; i++)
-        o << data_angajare[i] << '.';
+    {
+        o << data_angajare[i];
+        if(i < 2)
+            o << '.';
+    }
     o << endl;
     o << "Domiciliu: "<< oras_domiciliu << endl;
     o << "Salariu: " << get_salariu() << " RON" << endl;
