@@ -7,4 +7,5 @@ class Supervizor : public Angajat
         Supervizor(string, string, string,
                 int[], string );
         const double get_salariu() const override;
+        string getTip() const override{return "Supervizor";};
 };

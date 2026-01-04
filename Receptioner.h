@@ -1,3 +1,4 @@
+#pragma once
 #include "Angajat.h"
 #include <vector>
 
@@ -12,4 +13,5 @@ class Receptioner : public Angajat
         Receptioner(string , string , string , int[], string);
         const double get_salariu() const override;
         void afisare(ostream &o) const override;
+        string getTip() const override{return "Receptioner";};
 };

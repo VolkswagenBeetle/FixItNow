@@ -1,84 +1,105 @@
 #include <iostream>
+#include <thread> // Pentru sleep
+#include <chrono> // Pentru secunde
 #include <vector>
-#include <string>
-#include <thread> // Pentru sleep (optional, daca vrei pauza reala)
-#include <chrono> // Pentru unitati de timp
 
-#include "Cerere.h"
+// Includem toate headerele necesare
+#include "Service.h"
 #include "Tehnician.h"
+#include "Receptioner.h"
 #include "Frigider.h"
+#include "MasinaSpalat.h"
 #include "Televizor.h"
+#include "Cerere.h"
 
 using namespace std;
 
-int main() {
-    cout << "=== TESTARE LOGICA CERERE SI SIMULARE ===\n\n";
+int main()
+{
+    // 1. Obtinem instanta unica de Service
+    Service* service = Service::getService();
 
-    // 1. Pregatim un Tehnician (avem nevoie de el pentru asignare)
-    int dataAngajare[] = {15, 3, 2020};
-    Tehnician* t1 = new Tehnician("Ionescu", "Vasile", "1860314289003", dataAngajare, "Bucuresti");
+    // Data curenta pentru angajare (zi, luna, an)
+    int data_azi[3] = {15, 1, 2024};
+    int data_nastere[3] = {1, 1, 1990}; // Doar orientativ, constructorul ia din CNP
 
-    // ==========================================================
-    // CAZUL 1: CERERE VALIDA (Frigider vechi, Complexitate medie)
-    // ==========================================================
-    cout << "--- SCENARIU 1: Reparatie Standard ---\n";
+    cout << "=== ETAPA 1: RECRUTARE PERSONAL ===" << endl;
+
+    // --- TEHNICIAN 1: Expert in Frigidere Arctic si Masini de Spalat Samsung ---
+    // CNP Valid (calculat pentru cifra de control 7): 1900101123457
+    Tehnician* t1 = new Tehnician("Popescu", "Ion", "1730117417286", data_azi, "Bucuresti");
+    t1->adauga_lista_electrocasnice("Frigider Arctic");
+    t1->adauga_lista_electrocasnice("MasinaSpalat Samsung");
+    service->angajeaza(t1);
+
+    // --- TEHNICIAN 2: Expert in Televizoare LG si Frigidere Beko ---
+    // CNP Valid (calculat pentru cifra de control 1): 1850520123451
+    Tehnician* t2 = new Tehnician("Ionescu", "Vasile", "1730117264552", data_azi, "Ilfov");
+    t2->adauga_lista_electrocasnice("Televizor LG");
+    t2->adauga_lista_electrocasnice("Frigider Beko");
+    service->angajeaza(t2);
+
+    cout << endl << "=== ETAPA 2: CONFIGURARE CATALOG ===" << endl;
+    // Cream cateva obiecte pentru a le folosi in cereri
+    // (In mod normal Service-ul ar putea gestiona o lista de produse suportate)
+    Frigider* f_arctic = new Frigider("Arctic", "A+", 2020, 1500.0, true);
+    Televizor* tv_lg = new Televizor("LG", "OLED", 2022, 3000.0, 125.0);
+    MasinaSpalat* ms_samsung = new MasinaSpalat("Samsung", "EcoBubble", 2019, 2000.0, 7.5);
     
-    // Frigider din 2016 (Vechime aprox 10 ani in 2026) -> Durata mare
-    Electrocasnic* frigider = new Frigider("Arctic", "OldModel", 2016, 1000.0, true);
-    
-    // Complexitate 2
-    // Calcul estimat: Vechime (10) * Complexitate (2) = 20 ticuri durata
-    Cerere* cerere1 = new Cerere(frigider, 2);
+    // Un aparat pe care nu stie nimeni sa il repare (testam cazul imposibil)
+    Televizor* tv_sony = new Televizor("Sony", "Bravia", 2023, 5000.0, 150.0);
 
-    // Afisam starea initiala
-    cout << "[Initial] " << *cerere1; 
+    // Le adaugam in "inventarul" service-ului (optional, depinde de implementarea ta)
+    service->adauga_electrocasnic(f_arctic);
+    service->adauga_electrocasnic(tv_lg);
 
-    // Asignam tehnicianul
-    cout << "\n-> Asignam tehnicianul Ionescu Vasile...\n";
-    cerere1->asigneaza_tehnician(t1);
-    
-    cout << "[Dupa Asignare] " << *cerere1;
+    cout << endl << "=== ETAPA 3: START SIMULARE (Ctrl+C pentru stop) ===" << endl;
 
-    // Simulam trecerea timpului (procesam ticurile)
-    cout << "\n-> Incepe reparatia (Simulare rapida)...\n";
-    while (cerere1->get_status() != "FINALIZATA") {
-        cerere1->proceseaza_tic();
+    int tick = 0;
+    while (true)
+    {
+        cout << "\n--- [ TIC " << tick << " ] ---" << endl;
+
+        // SCENARIU: Generam cereri la momente diferite
         
-        // Afisam din cand in cand sau doar la final
-        // Daca vrei sa vezi live scaderea, decomenteaza linia de mai jos:
-        // cout << "Tic procesat... Ramas: " << cerere1->getTimpRamas() << endl; 
+        // La ticul 1: Vine o cerere pentru Frigider Arctic (t1 stie)
+        if (tick == 1) {
+            cout << ">> CLIENT NOU: Am probleme cu Frigiderul Arctic!" << endl;
+            // Cerere(Produs, Complexitate/Durata)
+            // Atentie: trimitem o COPIE a produsului sau pointerul (depinde cum vrei sa gestionezi memoria)
+            // Aici trimitem pointerul direct.
+            service->adauga_cerere(new Cerere(f_arctic, 3)); 
+        }
+
+        // La ticul 3: Vine o cerere pentru TV LG (t2 stie)
+        if (tick == 3) {
+            cout << ">> CLIENT NOU: Televizorul LG nu se aprinde!" << endl;
+            service->adauga_cerere(new Cerere(tv_lg, 2)); 
+        }
+
+        // La ticul 4: Vine o cerere pentru TV Sony (NIMENI nu stie)
+        if (tick == 4) {
+            cout << ">> CLIENT NOU: Am un Sony, reparati?" << endl;
+            service->adauga_cerere(new Cerere(tv_sony, 5));
+        }
+        
+        // La ticul 5: Alta cerere pentru t1 (sa vedem daca se aglomereaza)
+        if (tick == 5) {
+            cout << ">> CLIENT NOU: Masina de spalat Samsung face zgomot!" << endl;
+            service->adauga_cerere(new Cerere(ms_samsung, 4));
+        }
+
+        // --- MOTORUL SIMULARII ---
+        service->simuleaza_tic();
+
+        // Pauza pentru efect vizual
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+        tick++;
+        
+        // Oprim simularea dupa 15 ticuri sa nu rulam la infinit
+        if (tick > 15) break; 
     }
 
-    cout << "[Final] " << *cerere1;
-    cout << "STATUS FINAL: " << cerere1->get_status() << endl;
-
-
-    // ==========================================================
-    // CAZUL 2: CERERE IMPOSIBILA (Complexitate 0)
-    // ==========================================================
-    cout << "\n\n--- SCENARIU 2: Aparat Ireparabil ---\n";
-
-    Electrocasnic* tv = new Televizor("Samsung", "Broken", 2023, 2000.0, 108);
-    
-    // Complexitate 0 inseamna ireparabil
-    Cerere* cerere2 = new Cerere(tv, 0);
-
-    cout << *cerere2; // Ar trebui sa afiseze status IMPOSIBILA
-
-    cout << "-> Incercam sa asignam fortat un tehnician...\n";
-    try {
-        cerere2->asigneaza_tehnician(t1);
-    }
-    catch (const exception& e) {
-        cout << "[EXCEPTIE PRINSA] " << e.what() << endl;
-    }
-
-    // ==========================================================
-    // CLEANUP
-    // ==========================================================
-    delete t1;
-    delete cerere1; // Asta sterge automat si frigiderul din interior
-    delete cerere2; // Asta sterge automat si tv-ul
-
+    cout << "\n=== SIMULARE INCHEIATA ===" << endl;
     return 0;
 }

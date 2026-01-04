@@ -1,0 +1,37 @@
+#pragma once
+#include "Angajat.h"
+#include "Tehnician.h"
+#include "Receptioner.h"
+#include "Supervizor.h"
+#include "Electrocasnic.h"
+#include "Cerere.h"
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <string>
+#include <sstream>
+#include <algorithm>
+
+using namespace std;
+
+class Service
+{
+    private: 
+        static Service* service;    //Singleton(avem o singura instanta)
+        Service();
+        ~Service();
+        vector<Angajat*> angajati;
+        vector<Electrocasnic*> electrocasnice;
+        vector<Cerere*> cereri_depuse;
+        vector<Cerere*> cereri_asignate;
+        vector<Cerere*> cereri_finalizate;
+    public:
+        static Service* getService();  //acceseaza instanta
+        void angajeaza(Angajat* a);
+        //de facut dezangajare
+        void adauga_electrocasnic(Electrocasnic* e);
+        void adauga_cerere(Cerere* c);
+        bool tehnician_eligibil(Tehnician* t, Cerere* c);
+        Tehnician* cauta_tehnician(Cerere*c);
+        void simuleaza_tic();
+};

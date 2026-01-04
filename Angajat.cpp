@@ -38,7 +38,20 @@ bool Angajat::CNP_valid(const string& c)
     return false;
 }
 
-Angajat::Angajat() : ID(current_ID++), nume(""), prenume(""), CNP(""), oras_domiciliu(""){}
+Angajat::Angajat() : ID(current_ID++), nume(""), prenume(""), CNP(""), oras_domiciliu("")
+{
+    try
+    {
+        if(calculeaza_varsta_aprox() < 16)
+            throw invalid_argument("Varsta prea mica pentru angajare");
+    }
+    catch(const std::exception& e)
+    {   
+        current_ID--;
+        throw;
+    }
+    
+}
 
 Angajat::Angajat(string n, string p, string c, int d[], string o) 
         :ID(current_ID++), nume(n), prenume(p), oras_domiciliu(o)
@@ -101,4 +114,38 @@ ostream& operator<<(ostream &o, const Angajat& a)
 {
     a.afisare(o);
     return o;
+}
+
+int Angajat::AA_CNP()   //extragem anul nasterii din CNP
+{
+    int an_nastere;
+    if (CNP[0] == '1' || CNP[0] == '2')
+        an_nastere = 1900;
+    else if (CNP[0] == '5' || CNP[0] == '6')
+        an_nastere = 2000;
+    else
+        throw invalid_argument("Varsta invalida");
+    an_nastere += (CNP[1] - '0') * 10 + (CNP[2] - '0');
+    return an_nastere;
+}
+
+int Angajat::LL_CNP()   //extragem luna nasterii din CNP
+{
+    return (CNP[3] - '0') * 10 + (CNP[4] - '0');
+}
+
+int Angajat::ZZ_CNP()   //extragem ziua nasterii din CNP
+{
+    return (CNP[5] - '0') * 10 + (CNP[6] - '0');
+}
+
+int Angajat::calculeaza_varsta_aprox()
+{
+    time_t now = time(0); 
+    tm *time_now = localtime(&now); 
+    int varsta = time_now->tm_year + 1900 - AA_CNP();
+    if((time_now->tm_mon + 1) < LL_CNP()||
+       ((time_now->tm_mon + 1) == LL_CNP() && time_now->tm_mday < ZZ_CNP()))
+            varsta--; 
+    return varsta;
 }

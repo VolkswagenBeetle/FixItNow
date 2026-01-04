@@ -68,3 +68,8 @@ ostream& operator<<(ostream& o, const Cerere& c) {
     o << endl << "###Timp ramas: " << c.timp_ramas << " ticuri###" << endl;
     return o;
 }
+
+const Electrocasnic* Cerere::getElectrocasnic() const
+{
+    return ec;
+}

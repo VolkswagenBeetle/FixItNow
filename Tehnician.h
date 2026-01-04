@@ -5,6 +5,7 @@
 class Tehnician : public Angajat
 {
     private:
+        int cereri_active;
         vector<string> lista_electrocasnice;
     public:
         Tehnician();
@@ -14,4 +15,9 @@ class Tehnician : public Angajat
         const vector<string> &get_lista_electrocasnice() const;
         const double get_salariu() const override;
         void afisare(ostream &o) const override; 
+        string getTip() const override{return "Tehnician";};
+        int get_nr_cereri(){return cereri_active;};
+        void adauga_cerere(){cereri_active++;};
+        void scoate_cerere(){cereri_active--;};
 };
+//de adaugat cererile la salariu

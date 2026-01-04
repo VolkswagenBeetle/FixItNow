@@ -16,10 +16,12 @@ class Cerere
         string timestamp;
         int complexitate;
         double ETA;
-        double timp_ramas;
+        double timp_ramas; //de facut
         double pret;
     public:
+        int getID(){return ID;};
         string get_status(){return status;};
+        const Electrocasnic* getElectrocasnic() const;
         double calculeaza_ETA(){return (ec->calculeaza_vechime() * complexitate);}
         double calculeaza_pret(){return (ec->getPret() * ETA);}
         Cerere(Electrocasnic*, int);
@@ -27,4 +29,5 @@ class Cerere
         void asigneaza_tehnician(Tehnician*);
         void proceseaza_tic();
         friend ostream& operator<<(ostream& o, const Cerere& c);
+        Tehnician* get_tehnician(){return tehnician_asignat;};
 };  

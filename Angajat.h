@@ -8,6 +8,10 @@ class Angajat
 {
     private:
         static int current_ID;
+        int AA_CNP();
+        int LL_CNP();
+        int ZZ_CNP();
+        int calculeaza_varsta_aprox();
 
     protected:
         const int ID;
@@ -36,4 +40,5 @@ class Angajat
         virtual const double get_salariu() const;
         virtual void afisare(ostream &o) const;
         friend ostream& operator<<(ostream &o, const Angajat& a);
+        virtual string getTip() const = 0;
 };

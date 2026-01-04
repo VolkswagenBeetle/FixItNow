@@ -1,11 +1,11 @@
 #include "Tehnician.h"
 #include <vector>
 
-Tehnician::Tehnician() : Angajat(){}
+Tehnician::Tehnician() : Angajat(), cereri_active(0){}
 
 Tehnician::Tehnician(string n, string p, string c,
                 int d[], string o)
-          :Angajat(n, p, c, d, o){}
+          :Angajat(n, p, c, d, o), cereri_active(0){}
 
 void Tehnician::adauga_lista_electrocasnice(string s)
 {
