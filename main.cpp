@@ -32,6 +32,9 @@ int main()
     t1->adauga_lista_electrocasnice("MasinaSpalat Samsung");
     service->angajeaza(t1);
 
+    Receptioner* r1 = new Receptioner("Robert", "Lascu", "1730117417286", data_azi, "Bucuresti");
+    service->angajeaza(r1);
+
     // --- TEHNICIAN 2: Expert in Televizoare LG si Frigidere Beko ---
     // CNP Valid (calculat pentru cifra de control 1): 1850520123451
     Tehnician* t2 = new Tehnician("Ionescu", "Vasile", "1730117264552", data_azi, "Ilfov");

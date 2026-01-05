@@ -21,24 +21,81 @@ Service::~Service()
     for (auto* c : cereri_depuse) delete c;
     for (auto* c : cereri_asignate) delete c;
     for (auto* c : cereri_finalizate) delete c;
+    for (auto* c : cereri_aruncate) delete c;
 }
 
 void Service::angajeaza(Angajat* a)
 {
     angajati.push_back(a);
-    cout << "Angajat inregistrat (ID: " << a->get_ID() << ")" << endl; 
+    cout << "Angajat inregistrat (ID: " << a->get_ID() << ")    " 
+         << a->getTip() << ' ' << a->get_nume();
+    if(a->getTip() == "Tehnician")
+    {
+        cout << endl << "Specializari: ";
+        bool primul = true;
+        for (auto& i : ((Tehnician*)(a))->get_lista_electrocasnice())
+        {
+            if (!primul) cout << ", ";
+            primul = false;
+            cout << i;
+        }
+    }
+    cout << endl << endl;
 }
 
 void Service::adauga_electrocasnic(Electrocasnic* e)
 {
     electrocasnice.push_back(e);
-    cout << "Adaugat la catalog (" << e->getTip() << ")" << endl; 
+    cout << "Adaugat la catalog:    " << e->getTip() << ' ' << e->getMarca() << endl;
+}
+
+bool Service::exista_in_catalog(const Electrocasnic* e)
+{
+    for (const auto& i : electrocasnice)
+    {
+        if (i->getTip() == e->getTip() &&
+            i->getMarca() == e->getMarca())
+                return true;
+    }
+    return false;
 }
 
 void Service::adauga_cerere(Cerere* c)
 {
-    cereri_depuse.push_back(c);
-    cout << "Cerere inregistrata (ID: " << c->getID() << ")" << endl; 
+    if (!exista_in_catalog(c->getElectrocasnic()))
+    {
+        cereri_aruncate.push_back(c);
+        cout << "Cerere aruncata: Nu exista produsul in catalog" << endl;
+        return;
+    }
+    if (c->get_status() == "IMPOSIBILA")
+    {
+        cereri_aruncate.push_back(c);
+        cout << "Cerere aruncata: Complexitate 0" << endl;
+        return;
+    }
+    bool elig = false;
+    for (auto& i : angajati)
+        if (tehnician_eligibil((Tehnician*)i, c))
+            elig = true;
+    if (elig)
+    {
+        cereri_depuse.push_back(c);
+        cout << "Cerere inregistrata (ID: " << c->getID() << " ";
+        for (const auto& i : angajati)
+            if (i->getTip() == "Receptioner")
+            {
+                (((Receptioner*)i)->adauga_lista_ID(c->getID()));
+                cout << "preluata de receptionerul " << i->get_nume();
+                cout << ") --- Pret estimat: " << c->get_pret()
+                     << endl << endl;
+            }
+    }
+    else 
+    {
+        cout << "Cerere plasata in asteptare: Nu exista tehnicieni eligibili" << endl;
+        cereri_depuse.push_back(c);
+    }
 }
 
 bool Service::tehnician_eligibil(Tehnician* t, Cerere* c)
@@ -77,34 +134,64 @@ Tehnician* Service::cauta_tehnician(Cerere*c)
 
 void Service::simuleaza_tic()
 {
+    vector<int> muncitori_tic_curent;
+    if (!cereri_asignate.empty())
+    {
+        auto i = cereri_asignate.begin();
+        bool a_muncit = false;
+        while (i != cereri_asignate.end())
+        {
+            Cerere* c = *i;
+            for (auto& j : muncitori_tic_curent)
+                if (c->get_tehnician()->get_ID() == j)
+                    a_muncit = true;
+            if (!a_muncit)
+            {
+                c->proceseaza_tic();
+                muncitori_tic_curent.push_back(c->get_tehnician()->get_ID());
+                cout << "Tehnicianul " << c->get_tehnician()->get_nume() << " (ID: " 
+                    << c->get_tehnician()->get_ID() << ") "
+                    << "proceseaza cererea cu ID: " << c->getID() << endl;
+                cout << "Au mai ramas " << c->get_timp_ramas() << " ticuri" << endl;
+                if(c->get_status() == "FINALIZATA")
+                {
+                    c->get_tehnician()->adauga_bonus(0.02 * c->get_pret());
+                    cereri_finalizate.push_back(c);
+                    i = cereri_asignate.erase(i);
+                    cout << "Cererea " << c->getID() << " a fost finalizata cu succes" << endl;
+                }
+                else i++;
+            }
+            else i++;
+        }
+    }
+    if (!cereri_depuse.empty())
+    {
     auto i = cereri_depuse.begin();
-    while (i != cereri_depuse.end())
-    {
-        Cerere* c = *i;
-        Tehnician* t = cauta_tehnician(c);
-        if (t != nullptr)
+        while (i != cereri_depuse.end())
         {
-            cereri_asignate.push_back(c);
-            c->asigneaza_tehnician(t);
-            t->adauga_cerere();
-            i = cereri_depuse.erase(i);
-            cout << "Cererea " << c->getID() << " a fost asignata tehnicianului " << t->get_nume() << endl;
+            Cerere* c = *i;
+            Tehnician* t = cauta_tehnician(c);
+            if (t != nullptr)
+            {
+                cereri_asignate.push_back(c);
+                c->asigneaza_tehnician(t);
+                t->adauga_cerere();
+                i = cereri_depuse.erase(i);
+                cout << "Cererea " << c->getID() << " a fost asignata tehnicianului " << t->get_nume() << endl << endl;
+            }
+            else
+                i++;
         }
-        else
-            i++;
     }
-    i = cereri_asignate.begin();
-    while (i != cereri_asignate.end())
+    if (!cereri_depuse.empty())
     {
-        Cerere* c = *i;
-        c->proceseaza_tic();
-        if(c->get_status() == "FINALIZATA")
-        {
-            cereri_finalizate.push_back(c);
-            i = cereri_asignate.erase(i);
-            cout << "Cererea " << c->getID() << " a fost finalizata cu succes" << endl;
-        }
-        else
-        i++;
+        cout << "Cereri in asteptare: #";
+        for (auto& i : cereri_depuse)
+            cout << i->getID() << ' ';   
+        cout << endl;
     }
+    if (cereri_depuse.empty() && cereri_asignate.empty())
+        cout << "Nu exista cereri" << endl;
+    cout << "---------------------------------------------------------------------------------------";
 }

@@ -25,6 +25,7 @@ class Service
         vector<Cerere*> cereri_depuse;
         vector<Cerere*> cereri_asignate;
         vector<Cerere*> cereri_finalizate;
+        vector<Cerere*> cereri_aruncate;
     public:
         static Service* getService();  //acceseaza instanta
         void angajeaza(Angajat* a);
@@ -34,4 +35,5 @@ class Service
         bool tehnician_eligibil(Tehnician* t, Cerere* c);
         Tehnician* cauta_tehnician(Cerere*c);
         void simuleaza_tic();
+        bool exista_in_catalog(const Electrocasnic* e);
 };

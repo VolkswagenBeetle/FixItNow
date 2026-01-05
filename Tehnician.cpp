@@ -5,7 +5,7 @@ Tehnician::Tehnician() : Angajat(), cereri_active(0){}
 
 Tehnician::Tehnician(string n, string p, string c,
                 int d[], string o)
-          :Angajat(n, p, c, d, o), cereri_active(0){}
+          :Angajat(n, p, c, d, o), cereri_active(0), bonus(0){}
 
 void Tehnician::adauga_lista_electrocasnice(string s)
 {
@@ -17,11 +17,16 @@ const vector<string> &Tehnician::get_lista_electrocasnice() const
     return lista_electrocasnice;
 }
 
+void Tehnician::adauga_bonus(int b)
+{
+    bonus += b;
+}
+
 const double Tehnician::get_salariu() const
 {
     double sum = Angajat::get_salariu();
+    sum += bonus;
     return sum;
-    //DE ADAUGAT BONUS REPARATIE
 } 
 
 void Tehnician::afisare(ostream &o) const

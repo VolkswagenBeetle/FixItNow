@@ -6,6 +6,7 @@ class Tehnician : public Angajat
 {
     private:
         int cereri_active;
+        int bonus;
         vector<string> lista_electrocasnice;
     public:
         Tehnician();
@@ -19,5 +20,6 @@ class Tehnician : public Angajat
         int get_nr_cereri(){return cereri_active;};
         void adauga_cerere(){cereri_active++;};
         void scoate_cerere(){cereri_active--;};
+        void adauga_bonus(int b);
 };
 //de adaugat cererile la salariu

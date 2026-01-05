@@ -20,6 +20,7 @@ class Cerere
         double pret;
     public:
         int getID(){return ID;};
+        double get_timp_ramas(){return timp_ramas;};
         string get_status(){return status;};
         const Electrocasnic* getElectrocasnic() const;
         double calculeaza_ETA(){return (ec->calculeaza_vechime() * complexitate);}
@@ -30,4 +31,5 @@ class Cerere
         void proceseaza_tic();
         friend ostream& operator<<(ostream& o, const Cerere& c);
         Tehnician* get_tehnician(){return tehnician_asignat;};
+        double get_pret(){return pret;};
 };  
