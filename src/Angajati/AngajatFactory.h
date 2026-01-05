@@ -9,8 +9,5 @@
 
 class AngajatFactory
 {
-    private:
-        static vector<string> split(const string& s, char delim);   //static - nu am nevoie de obiect
-    public:
         static Angajat* creareAngajat(const std::string& linie);
 };

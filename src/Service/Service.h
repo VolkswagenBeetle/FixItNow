@@ -11,6 +11,9 @@
 #include <string>
 #include <sstream>
 #include <algorithm>
+#include "src/misc/split.h"
+#include "src/Angajati/AngajatFactory.h"
+#include "src/Electrocasnice/ElectrocasnicFactory.h"
 
 using namespace std;
 
@@ -36,4 +39,5 @@ class Service
         Tehnician* cauta_tehnician(Cerere*c);
         void simuleaza_tic();
         bool exista_in_catalog(const Electrocasnic* e);
+        void incarca_date(ifstream& f);
 };

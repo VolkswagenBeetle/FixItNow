@@ -1,15 +1,5 @@
 #include "ElectrocasnicFactory.h"
 
-vector<string> AngajatFactory::split(const string& s, char delim)
-{
-    vector<string> cuvinte;
-    string cuvant;
-    stringstream cuvinteStream(s);
-    while(getline(cuvinteStream, cuvant, delim))
-        cuvinte.push_back(cuvant);
-    return cuvinte;
-}
-
 Electrocasnic* AngajatFactory::creareElectrocasnic(const std::string& linie)
 {
     vector<string> data = split(linie, ',');

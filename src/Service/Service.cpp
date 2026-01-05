@@ -195,3 +195,20 @@ void Service::simuleaza_tic()
         cout << "Nu exista cereri" << endl;
     cout << "---------------------------------------------------------------------------------------";
 }
+
+void Service::incarca_date(ifstream& f)
+{
+    string linie;
+    vector<string> angajati_posibili = {"Tehnician", "Receptioner", "Supervizor"};
+    vector<string> electrocasnice_posibile = {"Televizor", "Frigider", "MasinaSpalat"};
+    while(getline(f, linie))
+    {
+        vector<string> data = split(linie, ',');
+        for (auto& i : angajati_posibili)
+            if (i == data[0])
+                {
+
+                }
+    }
+    f.close();
+}

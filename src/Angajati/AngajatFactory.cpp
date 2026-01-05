@@ -1,14 +1,5 @@
 #include "AngajatFactory.h"
-
-vector<string> AngajatFactory::split(const string& s, char delim)
-{
-    vector<string> cuvinte;
-    string cuvant;
-    stringstream cuvinteStream(s);
-    while(getline(cuvinteStream, cuvant, delim))
-        cuvinte.push_back(cuvant);
-    return cuvinte;
-}
+#include "src/misc/split.h"
 
 Angajat* AngajatFactory::creareAngajat(const std::string& linie)
 {

@@ -6,11 +6,10 @@
 #include <string>
 #include <vector>
 #include <sstream>
+#include "src/misc/split.h"
 
 class AngajatFactory
 {
-    private:
-        static vector<string> split(const string& s, char delim);   //static - nu am nevoie de obiect
     public:
         static Electrocasnic* creareElectrocasnic(const std::string& linie);
 };
