@@ -3,7 +3,7 @@
 #include "../Angajati/Tehnician.h"
 #include <iostream>
 #include <string>
-#include <ctime>
+#include "../misc/timestamp.h"
 
 class Cerere
 {

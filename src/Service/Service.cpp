@@ -96,7 +96,7 @@ void Service::adauga_cerere(Cerere* c)
     }
     else 
     {
-        cout << "Cererea #" << c->getID() << " " << "plasata in asteptare: Nu exista tehnicieni eligibili" << endl;
+        cout << "Cererea #" << c->getID() << " " << "plasata in asteptare: Nu exista tehnicieni eligibili" << endl << endl;
         cereri_depuse.push_back(c);
     }
 }

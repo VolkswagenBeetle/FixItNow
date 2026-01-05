@@ -30,7 +30,7 @@ int main()
     int tick = 0;
     while (true)
     {
-        cout << "\n--- [ TIC " << tick << " ] ---" << endl;
+        cout << "\n--- [ TIC " << tick << " ] ---   " << genereaza_timestamp() << endl;
 
        
         service->simuleaza_tic();

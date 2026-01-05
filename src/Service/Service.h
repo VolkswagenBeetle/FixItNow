@@ -13,7 +13,8 @@
 #include <string>
 #include <sstream>
 #include <algorithm>
-#include "src/misc/split.h"
+#include "../misc/split.h"
+#include "../misc/timestamp.h"
 #include "../Angajati/AngajatFactory.h"
 #include "../Electrocasnice/ElectrocasnicFactory.h"
 
@@ -39,6 +40,7 @@ class Service
         void adauga_cerere(Cerere* c);
         bool tehnician_eligibil(Tehnician* t, Cerere* c);
         Tehnician* cauta_tehnician(Cerere*c);
+        //de facut reasignare
         void simuleaza_tic();
         bool exista_in_catalog(const Electrocasnic* e);
         void incarca_date(ifstream& f);
