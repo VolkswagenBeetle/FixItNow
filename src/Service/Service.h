@@ -1,9 +1,9 @@
 #pragma once
-#include "Angajat.h"
-#include "Tehnician.h"
-#include "Receptioner.h"
-#include "Supervizor.h"
-#include "Electrocasnic.h"
+#include "src/Angajati/Angajat.h"
+#include "src/Angajati/Tehnician.h"
+#include "src/Angajati/Receptioner.h"
+#include "src/Angajati/Supervizor.h"
+#include "src/Electrocasnice/Electrocasnic.h"
 #include "Cerere.h"
 #include <iostream>
 #include <vector>
