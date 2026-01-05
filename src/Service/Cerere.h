@@ -1,6 +1,6 @@
 #pragma once
-#include "src/Electrocasnice/Electrocasnic.h"
-#include "src/Angajati/Tehnician.h"
+#include "../Electrocasnice/Electrocasnic.h"
+#include "../Angajati/Tehnician.h"
 #include <iostream>
 #include <string>
 #include <ctime>

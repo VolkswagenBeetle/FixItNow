@@ -1,14 +1,14 @@
 #pragma once
-#include "src/Electrocasnice/Electrocasnic.h"
-#include "src/Electrocasnice/Frigider.h"
-#include "src/Electrocasnice/MasinaSpalat.h"
-#include "src/Electrocasnice/Televizor.h"
+#include "Electrocasnic.h"
+#include "Frigider.h"
+#include "MasinaSpalat.h"
+#include "Televizor.h"
 #include <string>
 #include <vector>
 #include <sstream>
-#include "src/misc/split.h"
+#include "../misc/split.h"
 
-class AngajatFactory
+class ElectrocasnicFactory
 {
     public:
         static Electrocasnic* creareElectrocasnic(const std::string& linie);

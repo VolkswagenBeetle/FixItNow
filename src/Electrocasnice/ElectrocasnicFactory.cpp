@@ -1,6 +1,6 @@
 #include "ElectrocasnicFactory.h"
 
-Electrocasnic* AngajatFactory::creareElectrocasnic(const std::string& linie)
+Electrocasnic* ElectrocasnicFactory::creareElectrocasnic(const std::string& linie)
 {
     vector<string> data = split(linie, ',');
     if (data.size() < 6)

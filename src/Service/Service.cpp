@@ -31,6 +31,9 @@ void Service::angajeaza(Angajat* a)
          << a->getTip() << ' ' << a->get_nume();
     if(a->getTip() == "Tehnician")
     {
+        ((Tehnician*)a)->adauga_lista_electrocasnice("Frigider Arctic");
+        ((Tehnician*)a)->adauga_lista_electrocasnice("MasinaSpalat Samsung");
+        ((Tehnician*)a)->adauga_lista_electrocasnice("Televizor LG");
         cout << endl << "Specializari: ";
         bool primul = true;
         for (auto& i : ((Tehnician*)(a))->get_lista_electrocasnice())
@@ -93,7 +96,7 @@ void Service::adauga_cerere(Cerere* c)
     }
     else 
     {
-        cout << "Cerere plasata in asteptare: Nu exista tehnicieni eligibili" << endl;
+        cout << "Cererea #" << c->getID() << " " << "plasata in asteptare: Nu exista tehnicieni eligibili" << endl;
         cereri_depuse.push_back(c);
     }
 }
@@ -207,7 +210,45 @@ void Service::incarca_date(ifstream& f)
         for (auto& i : angajati_posibili)
             if (i == data[0])
                 {
-
+                    try
+                    {
+                        Angajat* a = AngajatFactory::creareAngajat(linie);
+                        angajeaza(a);
+                    }
+                    catch(const std::exception& e)
+                    {
+                        cout << "Angajat invalid..." << e.what() << endl;
+                    }        
+                }
+        for (auto& i : electrocasnice_posibile)
+            if (i == data[0])
+                {
+                    if (data.size() == 6)
+                    {
+                        try
+                        {
+                            Electrocasnic* e = ElectrocasnicFactory::creareElectrocasnic(linie);
+                            adauga_electrocasnic(e);
+                        }
+                        catch(const std::exception& e)
+                        {
+                            cout << "Electrocasnic invalid..." << e.what() << endl;
+                        }
+                    }
+                    else if (data.size() == 7)
+                    {
+                        try
+                        {
+                            Electrocasnic* e = ElectrocasnicFactory::creareElectrocasnic(linie);
+                            int complexitate = stoi(data[6]);  
+                            Cerere* c = new Cerere(e, complexitate);
+                            adauga_cerere(c); 
+                        } 
+                        catch(const std::exception& e)
+                        {
+                            cout << "Cerere invalida..." << e.what() << endl;
+                        }
+                    }
                 }
     }
     f.close();

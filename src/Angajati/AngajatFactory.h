@@ -6,8 +6,10 @@
 #include <string>
 #include <vector>
 #include <sstream>
+#include "../misc/split.h"
 
 class AngajatFactory
 {
-        static Angajat* creareAngajat(const std::string& linie);
+        public:
+                static Angajat* creareAngajat(const std::string& linie);
 };

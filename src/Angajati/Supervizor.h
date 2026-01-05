@@ -1,3 +1,4 @@
+#pragma once
 #include "Angajat.h"
 
 class Supervizor : public Angajat

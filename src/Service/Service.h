@@ -1,19 +1,21 @@
 #pragma once
-#include "src/Angajati/Angajat.h"
-#include "src/Angajati/Tehnician.h"
-#include "src/Angajati/Receptioner.h"
-#include "src/Angajati/Supervizor.h"
-#include "src/Electrocasnice/Electrocasnic.h"
+#include "../Angajati/Angajat.h"
+#include "../Angajati/Tehnician.h"
+#include "../Angajati/Receptioner.h"
+#include "../Angajati/Supervizor.h"
+#include "../Electrocasnice/Electrocasnic.h"
+#include "../Electrocasnice/Televizor.h"
+#include "../Electrocasnice/Frigider.h"
+#include "../Electrocasnice/MasinaSpalat.h"
 #include "Cerere.h"
 #include <iostream>
 #include <vector>
-#include <queue>
 #include <string>
 #include <sstream>
 #include <algorithm>
 #include "src/misc/split.h"
-#include "src/Angajati/AngajatFactory.h"
-#include "src/Electrocasnice/ElectrocasnicFactory.h"
+#include "../Angajati/AngajatFactory.h"
+#include "../Electrocasnice/ElectrocasnicFactory.h"
 
 using namespace std;
 
