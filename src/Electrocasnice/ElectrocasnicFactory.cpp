@@ -1,4 +1,4 @@
-#include "AngajatFactory.h"
+#include "ElectrocasnicFactory.h"
 
 vector<string> AngajatFactory::split(const string& s, char delim)
 {
@@ -10,36 +10,28 @@ vector<string> AngajatFactory::split(const string& s, char delim)
     return cuvinte;
 }
 
-Angajat* AngajatFactory::creareAngajat(const std::string& linie)
+Electrocasnic* AngajatFactory::creareElectrocasnic(const std::string& linie)
 {
     vector<string> data = split(linie, ',');
-    if (data.size() < 8)
+    if (data.size() < 6)
         throw invalid_argument("Date insuficiente");
-    int data_angajare[3];
-    try
+    if (data[0] == "Frigider")
     {
-        data_angajare[0] = stoi(data[4]);
-        data_angajare[1] = stoi(data[5]);
-        data_angajare[2] = stoi(data[6]);
+        bool are_congelator = (stoi(data[5]) == 1);
+        return new Frigider(data[1], data[2], stoi(data[3]), stod(data[4]), are_congelator);
     }
-    catch (...) {
-        throw invalid_argument("Data angajare invalida");
-    }
-    string oras = data[7];
-    if (data[0] == "Tehnician")
+    else if (data[0] == "MasinaSpalat")
     {
-        return new Tehnician(data[1], data[2], data[3], data_angajare, oras);
+        double capacitate = stod(data[5]);
+        return new MasinaSpalat(data[1], data[2], stoi(data[3]), stod(data[4]), capacitate);
     }
-    else if (data[0] == "Receptioner")
+    else if (data[0] == "Televizor")
     {
-        return new Receptioner(data[1], data[2], data[3], data_angajare, oras);
-    }
-    else if (data[0] == "Supervizor")
-    {
-        return new Supervizor(data[1], data[2], data[3], data_angajare, oras);
+        double diagonala = stod(data[5]);
+        return new Televizor(data[1], data[2], stoi(data[3]), stod(data[4]), diagonala);
     }
     else
     {
-        throw invalid_argument("Tip angajat necunoscut: " + data[0]);
+        throw invalid_argument("Tip electrocasnic necunoscut: " + data[0]);
     }
 }

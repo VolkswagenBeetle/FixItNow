@@ -4,13 +4,13 @@
 #include <vector>
 
 // Includem toate headerele necesare
-#include "Service.h"
-#include "Tehnician.h"
-#include "Receptioner.h"
-#include "Frigider.h"
-#include "MasinaSpalat.h"
-#include "Televizor.h"
-#include "Cerere.h"
+#include "src/Service/Service.h"
+#include "src/Angajati/Tehnician.h"
+#include "src/Angajati/Receptioner.h"
+#include "src/Electrocasnice/Frigider.h"
+#include "src/Electrocasnice/MasinaSpalat.h"
+#include "src/Electrocasnice/Televizor.h"
+#include "src/Service/Cerere.h"
 
 using namespace std;
 
