@@ -15,6 +15,7 @@ const double Supervizor::get_salariu() const
 
 void Supervizor::afisare(ostream &o) const
 {
+    cout << getTip() << endl;  
     Angajat::afisare(o);
-    o << endl << get_salariu() << endl << endl;
+    cout << endl;
 }

@@ -169,8 +169,32 @@ Tehnician* Service::cauta_tehnician(Cerere*c)
     return tehnician_bun;
 }
 
+bool Service::min_angajati()
+{
+    int nr_teh = 0;
+    int nr_rec = 0;
+    int nr_sup = 0;
+    for (auto& i : angajati)
+    {
+        if (nr_teh >= 3 && nr_rec >= 1 && nr_sup >= 1)
+            return true;
+        if (i->getTip() == "Tehnician")
+            nr_teh++;
+        if (i->getTip() == "Receptioner")
+            nr_rec++;
+        if (i->getTip() == "Supervizor")
+            nr_sup++;
+    }
+    return false;
+}
+
 void Service::simuleaza_tic()
 {
+    if (!min_angajati())
+    {
+        cout << "Atentie! Nu sunt suficienti angajati!" << endl;
+        return;
+    }
     vector<int> muncitori_tic_curent;
     if (!cereri_asignate.empty())
     {
@@ -294,3 +318,16 @@ void Service::incarca_date(ifstream& f)
     f.close();
 }
 
+void Service::afisare_dupa_CNP(string cnp)
+{
+    for (auto& i : angajati)
+        if (i->get_CNP() == cnp)
+            cout << *i;
+}
+
+void Service::afisare_lista_angajati()
+{
+    cout << endl << "-----LISTA ANGAJATI-----" << endl << endl;
+    for (auto& i : angajati)
+        cout << *i << endl;
+}

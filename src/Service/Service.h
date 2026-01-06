@@ -43,9 +43,12 @@ class Service
         void adauga_cerere(Cerere* c);
         bool tehnician_eligibil(Tehnician* t, Cerere* c);
         Tehnician* cauta_tehnician(Cerere*c);
-        //de facut reasignare
+        bool min_angajati();
         void simuleaza_tic();
         bool exista_in_catalog(const Electrocasnic* e);
         void incarca_date(ifstream& f);
         double get_pret_catalog(string, string);
+        void modifica_angajat(Angajat *a);
+        void afisare_dupa_CNP(string cnp);
+        void afisare_lista_angajati();
 };
