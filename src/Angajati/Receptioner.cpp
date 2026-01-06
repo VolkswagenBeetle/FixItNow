@@ -32,5 +32,5 @@ void Receptioner::afisare(ostream &o) const
         o << i;
         primul = false;
     }
-    o << endl;
+    o << endl << get_salariu() << endl << endl;
 }

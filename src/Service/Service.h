@@ -37,6 +37,7 @@ class Service
         void angajeaza(Angajat* a);
         void dezangajeaza(int id);
         void adauga_electrocasnic(Electrocasnic* e);
+        void scoate_electrocasnic(Electrocasnic* e);
         void adauga_cerere(Cerere* c);
         bool tehnician_eligibil(Tehnician* t, Cerere* c);
         Tehnician* cauta_tehnician(Cerere*c);

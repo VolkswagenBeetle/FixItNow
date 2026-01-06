@@ -12,3 +12,9 @@ const double Supervizor::get_salariu() const
       sum += 0.2 * SALARIU_BAZA;
       return sum;
 }
+
+void Supervizor::afisare(ostream &o) const
+{
+    Angajat::afisare(o);
+    o << endl << get_salariu() << endl << endl;
+}

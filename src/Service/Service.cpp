@@ -70,6 +70,19 @@ void Service::adauga_electrocasnic(Electrocasnic* e)
     cout << "Adaugat la catalog:    " << e->getTip() << ' ' << e->getMarca() << endl << endl;
 }
 
+void Service::scoate_electrocasnic(Electrocasnic* e)
+{
+    for (auto i = electrocasnice.begin(); i != electrocasnice.end(); i++)
+    {
+        if ((*i)->getTip() == e->getTip() && (*i)->getMarca() == e->getMarca())
+        {
+            delete *i;
+            electrocasnice.erase(i);
+            break;
+        }
+    }
+}
+
 bool Service::exista_in_catalog(const Electrocasnic* e)
 {
     for (const auto& i : electrocasnice)
@@ -86,41 +99,35 @@ void Service::adauga_cerere(Cerere* c)
     if (!exista_in_catalog(c->getElectrocasnic()))
     {
         cereri_aruncate.push_back(c);
-        cout << "Cerere aruncata: Nu exista produsul in catalog" << endl;
+        cout << "Cerere aruncata: Nu exista produsul in catalog" << endl << endl;
         return;
     }
     if (c->get_status() == "IMPOSIBILA")
     {
         cereri_aruncate.push_back(c);
-        cout << "Cerere aruncata: Complexitate 0" << endl;
+        cout << "Cerere aruncata: Complexitate 0" << endl << endl;
         return;
     }
+    c->set_pret(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
+    c->set_pret(c->calculeaza_pret());
+    cereri_depuse.push_back(c);
+    cout << "Cerere inregistrata (ID: " << c->getID() << " ";
+    for (const auto& i : angajati)
+        if (i->getTip() == "Receptioner")
+        {
+            (((Receptioner*)i)->adauga_lista_ID(c->getID()));
+            cout << "preluata de receptionerul " << i->get_nume();
+            cout << ") --- Pret estimat: " << c->get_pret()
+                 << endl << endl;
+        }
     bool elig = false;
     for (auto& i : angajati)
         if (i->getTip() == "Tehnician")
             if (tehnician_eligibil((Tehnician*)i, c))
                 elig = true;
-    if (elig)
+    if (!elig)
     {
-        c->set_pret(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
-        c->set_pret(c->calculeaza_pret());
-        cereri_depuse.push_back(c);
-        cout << "Cerere inregistrata (ID: " << c->getID() << " ";
-        for (const auto& i : angajati)
-            if (i->getTip() == "Receptioner")
-            {
-                (((Receptioner*)i)->adauga_lista_ID(c->getID()));
-                cout << "preluata de receptionerul " << i->get_nume();
-                cout << ") --- Pret estimat: " << c->get_pret()
-                     << endl << endl;
-            }
-    }
-    else 
-    {
-        c->set_pret(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
-        c->set_pret(c->calculeaza_pret());
-        cout << "Cererea #" << c->getID() << " " << "plasata in asteptare: Nu exista tehnicieni eligibili" << endl << endl;
-        cereri_depuse.push_back(c);
+        cout << "Cerere plasata in asteptare (ID: #" << c->getID() << ")" << endl << endl;
     }
 }
 
