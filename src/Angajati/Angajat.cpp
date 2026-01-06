@@ -39,24 +39,24 @@ bool Angajat::CNP_valid(const string& c)
 }
 
 Angajat::Angajat() : ID(current_ID++), nume(""), prenume(""), CNP(""), oras_domiciliu("")
-{
-    try
-    {
-        if(calculeaza_varsta_aprox() < 16)
-            throw invalid_argument("Varsta prea mica pentru angajare");
-    }
-    catch(const std::exception& e)
-    {   
-        current_ID--;
-        throw;
-    }
-    
-}
+{}
 
 Angajat::Angajat(string n, string p, string c, int d[], string o) 
         :ID(current_ID++), nume(n), prenume(p), oras_domiciliu(o)
 {
     set_data_angajare(d);
+    if (this->nume.length() < 3 || this->nume.length() > 30)
+    {
+        current_ID--;
+        throw std::invalid_argument("Eroare: Numele trebuie sa aiba intre 3 si 30 caractere.");
+    }
+
+    if (this->prenume.length() < 3 || this->prenume.length() > 30)
+    {
+        current_ID--;
+        throw std::invalid_argument("Eroare: Prenumele trebuie sa aiba intre 3 si 30 caractere.");
+    }
+
     if (CNP_valid(c))
         CNP = c;
     else
@@ -64,7 +64,12 @@ Angajat::Angajat(string n, string p, string c, int d[], string o)
         current_ID--; 
         throw invalid_argument("CNP invalid: " + c);
     }
-    //DE FACUT EXCEPTIONS(nume,pren,varsta)
+
+    if(calculeaza_varsta_aprox() < 16)
+    {
+        current_ID--;
+        throw invalid_argument("Varsta prea mica pentru angajare");
+    }
 }
 
 Angajat::~Angajat(){}

@@ -11,6 +11,7 @@ class Electrocasnic
         int an_fabricatie;
         double pret;
     public:
+        void set_pret(double p){pret = p;};
         virtual string getTip() const = 0;
         Electrocasnic(string, string, int, double);
         virtual ~Electrocasnic() = default;

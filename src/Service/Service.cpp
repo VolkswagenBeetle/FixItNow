@@ -31,9 +31,6 @@ void Service::angajeaza(Angajat* a)
          << a->getTip() << ' ' << a->get_nume();
     if(a->getTip() == "Tehnician")
     {
-        ((Tehnician*)a)->adauga_lista_electrocasnice("Frigider Arctic");
-        ((Tehnician*)a)->adauga_lista_electrocasnice("MasinaSpalat Samsung");
-        ((Tehnician*)a)->adauga_lista_electrocasnice("Televizor LG");
         cout << endl << "Specializari: ";
         bool primul = true;
         for (auto& i : ((Tehnician*)(a))->get_lista_electrocasnice())
@@ -46,10 +43,31 @@ void Service::angajeaza(Angajat* a)
     cout << endl << endl;
 }
 
+void Service::dezangajeaza(int id)
+{
+    for (auto i = angajati.begin(); i != angajati.end(); i++)
+    {
+        if ((*i)->get_ID() == id)
+        {
+            delete *i;
+            angajati.erase(i);
+            break;
+        }
+    }
+}
+
+double Service::get_pret_catalog(string t, string m)
+{
+    for (auto& i : electrocasnice)
+        if (i->getTip() == t && i->getMarca() == m)
+            return i->getPret();
+    return -1;
+}
+
 void Service::adauga_electrocasnic(Electrocasnic* e)
 {
     electrocasnice.push_back(e);
-    cout << "Adaugat la catalog:    " << e->getTip() << ' ' << e->getMarca() << endl;
+    cout << "Adaugat la catalog:    " << e->getTip() << ' ' << e->getMarca() << endl << endl;
 }
 
 bool Service::exista_in_catalog(const Electrocasnic* e)
@@ -79,10 +97,13 @@ void Service::adauga_cerere(Cerere* c)
     }
     bool elig = false;
     for (auto& i : angajati)
-        if (tehnician_eligibil((Tehnician*)i, c))
-            elig = true;
+        if (i->getTip() == "Tehnician")
+            if (tehnician_eligibil((Tehnician*)i, c))
+                elig = true;
     if (elig)
     {
+        c->set_pret(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
+        c->set_pret(c->calculeaza_pret());
         cereri_depuse.push_back(c);
         cout << "Cerere inregistrata (ID: " << c->getID() << " ";
         for (const auto& i : angajati)
@@ -96,6 +117,8 @@ void Service::adauga_cerere(Cerere* c)
     }
     else 
     {
+        c->set_pret(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
+        c->set_pret(c->calculeaza_pret());
         cout << "Cererea #" << c->getID() << " " << "plasata in asteptare: Nu exista tehnicieni eligibili" << endl << endl;
         cereri_depuse.push_back(c);
     }
@@ -213,6 +236,11 @@ void Service::incarca_date(ifstream& f)
                     try
                     {
                         Angajat* a = AngajatFactory::creareAngajat(linie);
+                        if (a->getTip() == "Tehnician" && data.size() > 8)
+                        {
+                            for (int j = 8; j < data.size(); j++)
+                                ((Tehnician*)a)->adauga_lista_electrocasnice(data[j]);
+                        }
                         angajeaza(a);
                     }
                     catch(const std::exception& e)
@@ -253,3 +281,4 @@ void Service::incarca_date(ifstream& f)
     }
     f.close();
 }
+

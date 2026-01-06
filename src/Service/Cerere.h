@@ -20,6 +20,7 @@ class Cerere
         double pret;
     public:
         int getID(){return ID;};
+        void set_pret(double);
         double get_timp_ramas(){return timp_ramas;};
         string get_status(){return status;};
         const Electrocasnic* getElectrocasnic() const;

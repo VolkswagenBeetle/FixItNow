@@ -35,7 +35,7 @@ class Service
     public:
         static Service* getService();  //acceseaza instanta
         void angajeaza(Angajat* a);
-        //de facut dezangajare
+        void dezangajeaza(int id);
         void adauga_electrocasnic(Electrocasnic* e);
         void adauga_cerere(Cerere* c);
         bool tehnician_eligibil(Tehnician* t, Cerere* c);
@@ -44,4 +44,5 @@ class Service
         void simuleaza_tic();
         bool exista_in_catalog(const Electrocasnic* e);
         void incarca_date(ifstream& f);
+        double get_pret_catalog(string, string);
 };

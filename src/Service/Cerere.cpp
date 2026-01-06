@@ -13,12 +13,17 @@ Cerere::Cerere(Electrocasnic* e, int c)
     timestamp = genereaza_timestamp();
     ETA = calculeaza_ETA();
     timp_ramas = ETA;
-    pret = calculeaza_pret();
+    pret = 0;
 }
 
 Cerere::~Cerere()
 {
     if (ec != nullptr) delete ec;
+}
+
+void Cerere::set_pret(double p)
+{
+    pret = p;
 }
 
 void Cerere::asigneaza_tehnician(Tehnician *tech)

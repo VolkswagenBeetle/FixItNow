@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <iostream>
+#include <stdexcept>
 
 using namespace std;
 
@@ -34,7 +35,7 @@ class Angajat
                 int[], string );
         virtual ~Angajat();
         Angajat(const Angajat&) = delete;
-        Angajat& operator=(const Angajat&) = delete; // evitam copieri incorecta
+        Angajat& operator=(const Angajat&) = delete;
         int get_vechime_ani() const;
         const double get_bonusFidelitate() const;
         virtual const double get_salariu() const;
