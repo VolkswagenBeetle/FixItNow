@@ -111,15 +111,19 @@ void Service::adauga_cerere(Cerere* c)
     c->set_pret(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
     c->set_pret(c->calculeaza_pret());
     cereri_depuse.push_back(c);
-    cout << "Cerere inregistrata (ID: " << c->getID() << " ";
-    for (const auto& i : angajati)
+    cout << c->get_timestamp() << "    Cerere inregistrata (ID: " << c->getID() << " ";
+    vector<Receptioner*> receptioneri_disponibili;
+    for (auto& i : angajati)
         if (i->getTip() == "Receptioner")
         {
-            (((Receptioner*)i)->adauga_lista_ID(c->getID()));
-            cout << "preluata de receptionerul " << i->get_nume();
-            cout << ") --- Pret estimat: " << c->get_pret()
-                 << endl << endl;
+            receptioneri_disponibili.push_back((Receptioner*)i);
         }
+    int index = c->getID() % receptioneri_disponibili.size();
+    Receptioner* r = receptioneri_disponibili[index];
+    r->adauga_lista_ID(c->getID());
+    cout << "preluata de receptionerul " << r->get_nume();
+    cout << ") --- Pret estimat: " << c->get_pret()
+         << endl << endl;
     bool elig = false;
     for (auto& i : angajati)
         if (i->getTip() == "Tehnician")
@@ -278,6 +282,7 @@ void Service::incarca_date(ifstream& f)
                             int complexitate = stoi(data[6]);  
                             Cerere* c = new Cerere(e, complexitate);
                             adauga_cerere(c); 
+                            this_thread::sleep_for(chrono::seconds(1));
                         } 
                         catch(const std::exception& e)
                         {

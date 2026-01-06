@@ -23,6 +23,7 @@ class Cerere
         void set_pret(double);
         double get_timp_ramas(){return timp_ramas;};
         string get_status(){return status;};
+        string get_timestamp(){return timestamp;};
         const Electrocasnic* getElectrocasnic() const;
         double calculeaza_ETA(){return (ec->calculeaza_vechime() * complexitate);}
         double calculeaza_pret(){return (ec->getPret() * ETA);}

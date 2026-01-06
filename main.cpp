@@ -130,7 +130,7 @@ int main() {
                     cout << "\n--- [ TIC " << tick_global << " ] ---" << endl;
                     service->simuleaza_tic();
                     tick_global++;
-                    std::this_thread::sleep_for(std::chrono::milliseconds(200)); // Mica pauza vizuala
+                    this_thread::sleep_for(chrono::milliseconds(200)); // Mica pauza vizuala
                 }
                 cout << "\n>>> Simulare completa." << endl;
                 wait_enter();
