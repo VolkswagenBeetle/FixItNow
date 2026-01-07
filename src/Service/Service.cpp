@@ -1,5 +1,7 @@
 #include "Service.h"
 
+#define DELAY 0
+
 Service* Service::service = nullptr;
 
 Service::Service()
@@ -159,7 +161,7 @@ Tehnician* Service::cauta_tehnician(Cerere*c)
     for (const auto& i : angajati)
     {
         if (i->getTip() == "Tehnician")
-            if (tehnician_eligibil((Tehnician*)i, c))    //dinamic cast functie?
+            if (tehnician_eligibil((Tehnician*)i, c))    
                 if (((Tehnician*)i)->get_nr_cereri() < min_cereri)
                 {
                     tehnician_bun = (Tehnician*)i;
@@ -177,7 +179,7 @@ bool Service::min_angajati()
     for (auto& i : angajati)
     {
         if (nr_teh >= 3 && nr_rec >= 1 && nr_sup >= 1)
-            return true;
+            break;
         if (i->getTip() == "Tehnician")
             nr_teh++;
         if (i->getTip() == "Receptioner")
@@ -185,7 +187,21 @@ bool Service::min_angajati()
         if (i->getTip() == "Supervizor")
             nr_sup++;
     }
+    if (nr_teh >= 3 && nr_rec >= 1 && nr_sup >= 1)
+        return true;
     return false;
+}
+
+void Service::afiseaza_tic()
+{
+    cout << "┌─────────┐" << endl;
+    if (tics < 9)
+        cout << "│ TIC " <<  tics << "   │    " << genereaza_timestamp() << endl;
+    else if (tics < 99)
+        cout << "│ TIC " <<  tics << "  │    " << genereaza_timestamp() << endl;
+    else 
+        cout << "│ TIC " <<  tics << " │    " << genereaza_timestamp() << endl;
+    cout << "└─────────┘" << endl << endl;
 }
 
 void Service::simuleaza_tic()
@@ -195,6 +211,8 @@ void Service::simuleaza_tic()
         cout << "Atentie! Nu sunt suficienti angajati!" << endl;
         return;
     }
+    tics++;
+    afiseaza_tic();
     vector<int> muncitori_tic_curent;
     if (!cereri_asignate.empty())
     {
@@ -239,7 +257,7 @@ void Service::simuleaza_tic()
                 c->asigneaza_tehnician(t);
                 t->adauga_cerere();
                 i = cereri_depuse.erase(i);
-                cout << "Cererea " << c->getID() << " a fost asignata tehnicianului " << t->get_nume() << endl << endl;
+                cout << c->get_timestamp() << "    Cererea " << c->getID() << " a fost asignata tehnicianului " << t->get_nume() << endl << endl;
             }
             else
                 i++;
@@ -255,15 +273,19 @@ void Service::simuleaza_tic()
     if (cereri_depuse.empty() && cereri_asignate.empty())
         cout << "Nu exista cereri" << endl;
     cout << "---------------------------------------------------------------------------------------";
+    cout << endl;
 }
 
-void Service::incarca_date(ifstream& f)
+void Service::incarca_date(string nume_fisier)
 {
+    ifstream f(nume_fisier);
     string linie;
+    int nr_linie = 0;
     vector<string> angajati_posibili = {"Tehnician", "Receptioner", "Supervizor"};
     vector<string> electrocasnice_posibile = {"Televizor", "Frigider", "MasinaSpalat"};
     while(getline(f, linie))
     {
+        nr_linie++;
         vector<string> data = split(linie, ',');
         for (auto& i : angajati_posibili)
             if (i == data[0])
@@ -280,7 +302,7 @@ void Service::incarca_date(ifstream& f)
                     }
                     catch(const std::exception& e)
                     {
-                        cout << "Angajat invalid..." << e.what() << endl;
+                        cout << "Angajat invalid pe linia " << nr_linie << ": " << e.what() << endl << endl;
                     }        
                 }
         for (auto& i : electrocasnice_posibile)
@@ -306,7 +328,7 @@ void Service::incarca_date(ifstream& f)
                             int complexitate = stoi(data[6]);  
                             Cerere* c = new Cerere(e, complexitate);
                             adauga_cerere(c); 
-                            this_thread::sleep_for(chrono::seconds(1));
+                            this_thread::sleep_for(chrono::seconds(DELAY));
                         } 
                         catch(const std::exception& e)
                         {
@@ -330,4 +352,134 @@ void Service::afisare_lista_angajati()
     cout << endl << "-----LISTA ANGAJATI-----" << endl << endl;
     for (auto& i : angajati)
         cout << *i << endl;
+}
+
+void Service::modifica_angajat(Angajat* a)
+{
+    ofstream g1("raport_top3.csv");
+    g1.close();
+    
+
+
+    ofstream g2("tehnician_durata.csv");
+    g2.close();
+
+
+
+    ofstream g3("cereri_asteptare.csv");
+    g3.close();
+}
+
+void Service::afisare_status_curent()
+{
+    cout << "       ┌──────────────┐       " << endl;
+    cout << "       │    STATUS    │       " << endl;
+    cout << "       └──────────────┘       " << endl << endl;
+    afiseaza_tic();
+    cout << "-----Cereri in lucru-----" << endl << endl;
+    if (cereri_asignate.empty())
+        cout << "Nu sunt cereri in lucru." << endl << endl;
+    else
+    {
+        for (auto& c : cereri_asignate)
+        {
+            cout << " | ID: " << c->getID() << endl
+                 << " | Produs: " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca() << endl 
+                 << " | Tehnician: " << c->get_tehnician()->get_nume() << "(ID: "<< c->get_tehnician()->get_ID() << ")" << endl 
+                 << " | Timp ramas: " << c->get_timp_ramas() << " ticuri" << endl << endl;
+        }
+    }
+    cout << "-----Cereri in asteptare-----" << endl << endl;
+    if (cereri_depuse.empty())
+        cout << "Nu sunt cereri in asteptare." << endl;
+    else
+    {
+        for (auto& c : cereri_depuse)
+        {
+            cout << " | ID: " << c->getID() << endl
+                 << " | Produs: " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca() << endl;
+        }
+    }
+}
+
+void Service::generare_raport()
+{
+
+}
+
+void Service::afisare_optiuni()
+{
+    cout << "       ┌───────────────┐" << endl;
+    cout << "       │ MENIU SERVICE │" << endl;
+    cout << "       └───────────────┘" << endl << endl;
+    cout << "┌─────────────────────────────┐" << endl;
+    cout << "│0. Iesire                    │" << endl << "│                             │" << endl;
+    cout << "│1. Incarcare date din fisier │" << endl << "│                             │" << endl;
+    cout << "│2. Simulare n ticuri         │" << endl << "│                             │" << endl;
+    cout << "│3. Simulare 1 tic            │" << endl << "│                             │" << endl;
+    cout << "│4. Gestiune angajati         │" << endl << "│                             │" << endl;
+    cout << "│5. Gestiune electrocasnice   │" << endl << "│                             │" << endl;
+    cout << "│6. Gestiune cereri           │" << endl << "│                             │" << endl;
+    cout << "│7. Generare raport           │" << endl << "│                             │" << endl;
+    cout << "│8. Afisare status curent     │" << endl;
+    cout << "└─────────────────────────────┘" << endl;
+    cout << endl << " > Introduceti optiunea dvs: ";
+}
+
+void wait_enter() {
+    cout << "\n[Apasati ENTER pentru a continua...]";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.get();
+}
+
+void Service::meniu()
+{
+    clear_screen();
+    afisare_optiuni();
+    int opt; 
+    try
+    {
+        cin >> opt;
+        if (!(opt >= 0 && opt <=6))
+            throw invalid_argument("Introduceti o optiune de la 0 la 6");
+    }    
+    catch (const invalid_argument& e) {
+        cerr << "Optiune invalida: " << e.what() << endl;
+    }
+    string nume_fisier{""};
+    int nr_ticuri{0};
+    switch (opt)
+    {
+        case 1:
+        clear_screen();
+        cout << "Introduceti numarul testului: ";
+        cin >> nume_fisier;
+        nume_fisier = "tests/test" + nume_fisier + ".csv";
+        cout << endl;
+        incarca_date(nume_fisier);
+        wait_enter();
+        break;
+
+        case 2:
+        clear_screen();
+        cout <<"Introduceti numarul de ticuri: ";
+        cin >> nr_ticuri;
+        cout << endl;
+        for (int i = 0; i < nr_ticuri; i++)
+            simuleaza_tic();
+        wait_enter();
+        break;
+
+        case 3:
+        clear_screen();
+        simuleaza_tic();
+        wait_enter();
+        break;
+
+        case 8:
+        clear_screen();
+        afisare_status_curent();
+        wait_enter();
+        break;
+    }
 }

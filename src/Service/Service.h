@@ -19,6 +19,7 @@
 #include "../Electrocasnice/ElectrocasnicFactory.h"
 #include <thread>
 #include <chrono>
+#include "../misc/clearscreen.h"
 
 using namespace std;
 
@@ -34,6 +35,7 @@ class Service
         vector<Cerere*> cereri_asignate;
         vector<Cerere*> cereri_finalizate;
         vector<Cerere*> cereri_aruncate;
+        int tics = 0;
     public:
         static Service* getService();  //acceseaza instanta
         void angajeaza(Angajat* a);
@@ -44,11 +46,16 @@ class Service
         bool tehnician_eligibil(Tehnician* t, Cerere* c);
         Tehnician* cauta_tehnician(Cerere*c);
         bool min_angajati();
+        void afiseaza_tic();
         void simuleaza_tic();
         bool exista_in_catalog(const Electrocasnic* e);
-        void incarca_date(ifstream& f);
+        void incarca_date(string nume_fisier);
         double get_pret_catalog(string, string);
         void modifica_angajat(Angajat *a);
         void afisare_dupa_CNP(string cnp);
         void afisare_lista_angajati();
+        void afisare_status_curent();
+        void afisare_optiuni();
+        void meniu();
+        void generare_raport();
 };
