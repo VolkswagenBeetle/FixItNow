@@ -31,7 +31,7 @@ const double Tehnician::get_salariu() const
 
 void Tehnician::afisare(ostream &o) const
 {
-    cout << getTip() << endl;
+    o << getTip() << endl;
     Angajat::afisare(o);
     o << "Lista Electrocasnice: ";
     bool primul = true;
@@ -42,5 +42,5 @@ void Tehnician::afisare(ostream &o) const
         o << i;
         primul = false;
     }
-    cout << endl << endl;
+    o << endl << endl;
 }

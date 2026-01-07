@@ -57,5 +57,7 @@ class Service
         void afisare_status_curent();
         void afisare_optiuni();
         void meniu();
-        void generare_raport();
+        void generare_raport_top_3();
+        void generare_raport_electrocasnice();
+        void generare_rapoarte();
 };

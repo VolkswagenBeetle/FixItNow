@@ -1,17 +1,31 @@
 Supervizor,Dumitrescu,Ana,1920717412769,20,05,2015,Bucuresti
 Receptioner,Popa,Mihai,1850226418164,10,08,2023,Ilfov
-Tehnician,Radu,George,1970201415167,15,02,2022,Bucuresti,Televizor Samsung,Televizor Sony
 Receptioner,Rufus,Ionel,1850226418164,10,08,2023,Prahova
+Tehnician,Radu,George,1970201415167,15,02,2022,Bucuresti,Televizor Samsung,Televizor Sony,Televizor LG
 Tehnician,Stan,Elena,1760606416406,01,11,2023,Bucuresti,MasinaSpalat Whirlpool,Frigider Beko
-Tehnician,George,Elena,1760606416406,01,11,2023,Bucuresti,MasinaSpalat Arctis,Frigider Beko
+Tehnician,Stan,Flavius,1760606416406,01,11,2023,Bucuresti,MasinaSpalat Arctic,Frigider Beko,Frigider Arctic
 Televizor,Samsung,QLED_4K,2023,4500,138
 Televizor,Sony,Bravia_XR,2022,5000,150
+Televizor,LG,OLED_C1,2023,5500,164
 MasinaSpalat,Whirlpool,6thSense,2021,2200,9
+MasinaSpalat,Arctic,EcoLine,2022,1500,7
+MasinaSpalat,Bosch,Serie6,2023,3000,8
 Frigider,Beko,NoFrost,2020,1800,1
 Frigider,Arctic,BasicLine,2019,1200,0
+Frigider,Liebherr,Premium,2024,8000,1
 Televizor,Samsung,QLED_4K,2023,4500,138,4
 MasinaSpalat,Whirlpool,6thSense,2021,2200,9,3
 Televizor,Sony,Bravia_XR,2022,5000,150,8
 Frigider,Liebherr,Premium,2024,8000,1,5
 Frigider,Beko,NoFrost,2020,1800,1,2
 Frigider,Arctic,BasicLine,2019,1200,0,3
+Televizor,LG,OLED_C1,2023,5500,164,6
+MasinaSpalat,Bosch,Serie6,2023,3000,8,5
+Frigider,Arctic,BasicLine,2019,1200,0,2
+Frigider,Arctic,BasicLine,2019,1200,0,4
+MasinaSpalat,Arctic,EcoLine,2022,1500,7,3
+Televizor,Samsung,QLED_4K,2023,4500,138,2
+Televizor,Samsung,QLED_4K,2023,4500,138,5
+Frigider,Beko,NoFrost,2020,1800,1,3
+MasinaSpalat,Whirlpool,6thSense,2021,2200,9,4
+MasinaSpalat,Bosch,Serie6,2023,3000,8,6

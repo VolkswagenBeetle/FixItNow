@@ -1,6 +1,7 @@
+#pragma once
 #include <stdlib.h>
 
-void clear_screen() {
+inline void clear_screen() {
     #ifdef _WIN32
         system("cls");
     #else

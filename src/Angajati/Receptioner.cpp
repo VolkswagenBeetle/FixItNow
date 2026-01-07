@@ -22,7 +22,7 @@ const double Receptioner::get_salariu() const
 
 void Receptioner::afisare(ostream &o) const
 {
-    cout << getTip() << endl;
+    o << getTip() << endl;
     Angajat::afisare(o);
     o << "Lista ID: ";
     bool primul = true;
@@ -33,5 +33,5 @@ void Receptioner::afisare(ostream &o) const
         o << i;
         primul = false;
     }
-    cout << endl << endl;
+    o << endl << endl;
 }

@@ -27,7 +27,6 @@ void afiseaza_meniu() {
 
 int main() {
     Service* service = Service::getService();
-    while(true)
-        service->meniu();
+    service->meniu();
     return 0;
 }

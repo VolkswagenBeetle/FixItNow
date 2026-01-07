@@ -18,6 +18,7 @@ Service* Service::getService()
 
 Service::~Service()
 {
+    
     for (auto* a : angajati) delete a;
     for (auto* e : electrocasnice) delete e;
     for (auto* c : cereri_depuse) delete c;
@@ -113,7 +114,8 @@ void Service::adauga_cerere(Cerere* c)
     c->set_pret(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
     c->set_pret(c->calculeaza_pret());
     cereri_depuse.push_back(c);
-    cout << c->get_timestamp() << "    Cerere inregistrata (ID: " << c->getID() << " ";
+    cout << c->get_timestamp() << "    Cerere inregistrata (ID: " << c->getID();
+    cout << ") " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca();
     vector<Receptioner*> receptioneri_disponibili;
     for (auto& i : angajati)
         if (i->getTip() == "Receptioner")
@@ -123,8 +125,8 @@ void Service::adauga_cerere(Cerere* c)
     int index = c->getID() % receptioneri_disponibili.size();
     Receptioner* r = receptioneri_disponibili[index];
     r->adauga_lista_ID(c->getID());
-    cout << "preluata de receptionerul " << r->get_nume();
-    cout << ") --- Pret estimat: " << c->get_pret()
+    cout << " preluata de receptionerul " << r->get_nume() << endl;
+    cout << "                       --- Pret estimat: " << c->get_pret()
          << endl << endl;
     bool elig = false;
     for (auto& i : angajati)
@@ -356,18 +358,7 @@ void Service::afisare_lista_angajati()
 
 void Service::modifica_angajat(Angajat* a)
 {
-    ofstream g1("raport_top3.csv");
-    g1.close();
     
-
-
-    ofstream g2("tehnician_durata.csv");
-    g2.close();
-
-
-
-    ofstream g3("cereri_asteptare.csv");
-    g3.close();
 }
 
 void Service::afisare_status_curent()
@@ -386,7 +377,8 @@ void Service::afisare_status_curent()
             cout << " | ID: " << c->getID() << endl
                  << " | Produs: " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca() << endl 
                  << " | Tehnician: " << c->get_tehnician()->get_nume() << "(ID: "<< c->get_tehnician()->get_ID() << ")" << endl 
-                 << " | Timp ramas: " << c->get_timp_ramas() << " ticuri" << endl << endl;
+                 << " | Timp ramas: " << c->get_timp_ramas() << " ticuri" << endl
+                 << " | Pret: " << c->get_pret() << " ticuri" << endl << endl;
         }
     }
     cout << "-----Cereri in asteptare-----" << endl << endl;
@@ -402,9 +394,129 @@ void Service::afisare_status_curent()
     }
 }
 
-void Service::generare_raport()
+void Service::generare_raport_top_3()
 {
+    if (!min_angajati())
+    {
+        cout << "Nu a putut fi generat raportul top 3: Nu sunt suficienti angajati!" << endl; 
+        return;
+    }
+    ofstream g("raport_top3.csv");
+    vector <Tehnician*> tehnicieni;
+    for (auto& angajat : angajati)
+    {
+        if (angajat->getTip() == "Tehnician")
+        {
+            tehnicieni.push_back((Tehnician*)angajat);
+        }
+    }
+    Tehnician* aux;
+    for (auto i = tehnicieni.begin(); i != tehnicieni.end() - 1; i++)
+        for (auto j = i + 1; j != tehnicieni.end(); j++)
+            if ((*i)->get_salariu() < (*j)->get_salariu())
+            {
+                aux = *i;
+                *i = *j;
+                *j = aux;
+            }
+    vector <Tehnician*> tehnicieni_top_3;
+    for (int k = 0; k < 3; k ++)
+        tehnicieni_top_3.push_back(tehnicieni[k]);
 
+    bool schimba;
+    for (auto i = tehnicieni_top_3.begin(); i != tehnicieni_top_3.end() - 1; i++)
+        for (auto j = i + 1; j != tehnicieni_top_3.end(); j++)
+        {
+            schimba = false;
+            if ((*i)->get_nume() > (*j)->get_nume())
+                schimba = true;
+            else if ((*i)->get_nume() == (*j)->get_nume() &&
+                     (*i)->get_prenume() > (*j)->get_prenume())
+                        schimba = true; 
+            if (schimba)
+            {
+                aux = *i;
+                *i = *j;
+                *j = aux;
+            }
+        }
+    g << "----- TOP 3 -----" << endl << endl;
+    for (int k = 0; k < 3; k++)
+        g << *tehnicieni_top_3[k];
+    g.close();
+}
+
+void Service::generare_raport_electrocasnice()
+{
+    bool schimba;
+    if (cereri_depuse.size() > 2)
+    {
+        ofstream g("cereri_asteptare.csv");
+        Cerere* aux;
+        for (auto i = cereri_depuse.begin(); i != cereri_depuse.end() - 1; i++)
+            for (auto j = i + 1; j != cereri_depuse.end(); j++)
+            {
+                schimba = false;
+                if ((*i)->getElectrocasnic()->getTip() > (*j)->getElectrocasnic()->getTip())
+                    schimba = true;
+                else if ((*i)->getElectrocasnic()->getTip() == (*j)->getElectrocasnic()->getTip())
+                    if ((*i)->getElectrocasnic()->getMarca() > (*j)->getElectrocasnic()->getMarca())
+                            schimba = true;
+                    else if ((*i)->getElectrocasnic()->getMarca() == (*j)->getElectrocasnic()->getMarca()) 
+                        if ((*i)->getElectrocasnic()->getModel() > (*j)->getElectrocasnic()->getModel())
+                            schimba = true;
+                if (schimba)
+                {
+                    aux = *i;
+                    *i = *j;
+                    *j = aux;
+                }
+            }
+        string last_tip = "";
+        string last_marca = "";
+        for (auto c : cereri_depuse)
+        {
+            string tip_crt = c->getElectrocasnic()->getTip();
+            string marca_crt = c->getElectrocasnic()->getMarca();
+            string model_crt = c->getElectrocasnic()->getModel();
+            if (tip_crt != last_tip) 
+            {
+                g << endl << "-----" << tip_crt << "-----" << endl;
+                last_tip = tip_crt;
+                last_marca = ""; 
+            }
+            if (marca_crt != last_marca)
+            {
+                g << "   ---" << marca_crt << "---" << endl;
+                last_marca = marca_crt;
+            }
+            g << "      " << model_crt << " (ID: " << c->getID() << ")" << endl;
+        }
+            g.close();
+    }
+}
+
+void Service::generare_rapoarte()
+{
+    generare_raport_top_3();
+
+    if (!cereri_asignate.empty())
+    {
+        int durata;
+        ofstream g("tehnician_durata.csv");
+        int Max = -1;
+        Tehnician* t;
+        for (auto& i : cereri_asignate)
+            if (i->get_timp_ramas() > Max)
+            {
+                Max = i->get_timp_ramas();
+                t = i->get_tehnician();
+            }
+        g << *t << endl << "Durata totala: " << Max;
+        g.close();
+    }
+
+    generare_raport_electrocasnice();
 }
 
 void Service::afisare_optiuni()
@@ -420,7 +532,7 @@ void Service::afisare_optiuni()
     cout << "│4. Gestiune angajati         │" << endl << "│                             │" << endl;
     cout << "│5. Gestiune electrocasnice   │" << endl << "│                             │" << endl;
     cout << "│6. Gestiune cereri           │" << endl << "│                             │" << endl;
-    cout << "│7. Generare raport           │" << endl << "│                             │" << endl;
+    cout << "│7. Generare rapoarte         │" << endl << "│                             │" << endl;
     cout << "│8. Afisare status curent     │" << endl;
     cout << "└─────────────────────────────┘" << endl;
     cout << endl << " > Introduceti optiunea dvs: ";
@@ -434,52 +546,74 @@ void wait_enter() {
 
 void Service::meniu()
 {
-    clear_screen();
-    afisare_optiuni();
-    int opt; 
-    try
-    {
-        cin >> opt;
-        if (!(opt >= 0 && opt <=6))
-            throw invalid_argument("Introduceti o optiune de la 0 la 6");
-    }    
-    catch (const invalid_argument& e) {
-        cerr << "Optiune invalida: " << e.what() << endl;
-    }
+    bool ruleaza = true;
     string nume_fisier{""};
-    int nr_ticuri{0};
-    switch (opt)
+    while(ruleaza)
     {
-        case 1:
         clear_screen();
-        cout << "Introduceti numarul testului: ";
-        cin >> nume_fisier;
-        nume_fisier = "tests/test" + nume_fisier + ".csv";
-        cout << endl;
-        incarca_date(nume_fisier);
-        wait_enter();
-        break;
+        afisare_optiuni();
+        int opt; 
+        try
+        {
+            cin >> opt;
+            if (!(opt >= 0 && opt <=6))
+                throw invalid_argument("Introduceti o optiune de la 0 la 6");
+        }    
+        catch (const invalid_argument& e) {
+            cerr << "Optiune invalida: " << e.what() << endl;
+        }
+        switch (opt)
+        {
+            case 0:
+                ruleaza = false;
+                break;
 
-        case 2:
-        clear_screen();
-        cout <<"Introduceti numarul de ticuri: ";
-        cin >> nr_ticuri;
-        cout << endl;
-        for (int i = 0; i < nr_ticuri; i++)
-            simuleaza_tic();
-        wait_enter();
-        break;
+            case 1:
+                clear_screen();
+                cout << "Introduceti numarul testului: ";
+                cin >> nume_fisier;
+                nume_fisier = "tests/test" + nume_fisier + ".csv";
+                cout << endl;
+                incarca_date(nume_fisier);
+                wait_enter();
+                break;
 
-        case 3:
-        clear_screen();
-        simuleaza_tic();
-        wait_enter();
-        break;
+            case 2:
+                clear_screen();
+                if (min_angajati())
+                {
+                    int nr_ticuri{0};
+                    cout <<"Introduceti numarul de ticuri: ";
+                    cin >> nr_ticuri;
+                    cout << endl;
+                    for (int i = 0; i < nr_ticuri; i++)
+                        simuleaza_tic();
+                }
+                else
+                    cout << "Atentie! Nu sunt suficienti angajati!" << endl;
+                wait_enter();
+                break;
 
-        case 8:
-        clear_screen();
-        afisare_status_curent();
-        wait_enter();
-        break;
+            case 3:
+                clear_screen();
+                simuleaza_tic();
+                wait_enter();
+                break;
+
+            case 7:
+                clear_screen();
+                generare_rapoarte();
+                wait_enter();
+                break;
+
+            case 8:
+                clear_screen();
+                afisare_status_curent();
+                wait_enter();
+                break;
+
+            default:
+            cout << "Optiune invalida!";
+        }
     }
 }
