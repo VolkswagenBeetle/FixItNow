@@ -70,7 +70,7 @@ double Service::get_pret_catalog(string t, string m)
 void Service::adauga_electrocasnic(Electrocasnic* e)
 {
     electrocasnice.push_back(e);
-    cout << "Adaugat la catalog:    " << e->getTip() << ' ' << e->getMarca() << endl << endl;
+    cout << "Adaugat la catalog:    " << e->getTip() << ' ' << e->getMarca() << e->getModel() << endl << endl;
 }
 
 void Service::scoate_electrocasnic(Electrocasnic* e)
@@ -125,7 +125,8 @@ void Service::adauga_cerere(Cerere* c)
     int index = c->getID() % receptioneri_disponibili.size();
     Receptioner* r = receptioneri_disponibili[index];
     r->adauga_lista_ID(c->getID());
-    cout << " preluata de receptionerul " << r->get_nume() << endl;
+    cout << endl;
+    cout << "                       --- preluata de receptionerul " << r->get_nume() << endl;
     cout << "                       --- Pret estimat: " << c->get_pret()
          << endl << endl;
     bool elig = false;
@@ -171,6 +172,13 @@ Tehnician* Service::cauta_tehnician(Cerere*c)
                 }
     }
     return tehnician_bun;
+}
+
+void Service::afisare_lista_electrocasnice()
+{
+    cout << endl << "-----CATALOG-----" << endl << endl;
+    for (auto i : electrocasnice)
+        cout << "---" << *i << endl;
 }
 
 bool Service::min_angajati()
@@ -388,10 +396,25 @@ void Service::afisare_status_curent()
     {
         for (auto& c : cereri_depuse)
         {
+            bool exista_tehnician = false;
             cout << " | ID: " << c->getID() << endl
-                 << " | Produs: " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca() << endl << endl;
+                 << " | Produs: " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca() << endl;
+            for (const auto& i : angajati)
+            {
+                if (i->getTip() == "Tehnician")
+                    if (tehnician_eligibil((Tehnician*)i, c))    
+                        exista_tehnician = true;
+            }
+            if (!exista_tehnician)
+                cout << "           ---->  Tehnicienii nostri nu repara astfel de model!";
+            cout << endl << endl;
         }
     }
+}
+
+void Service::afisare_cereri_finalizate()
+{
+    
 }
 
 void Service::generare_raport_top_3()
@@ -568,15 +591,16 @@ void Service::meniu_angajati()
             cout << "      └────────────────┘" << endl << endl;
             cout << "┌─────────────────────────────┐" << endl;
             cout << "│0. Inapoi                    │" << endl << "│                             │" << endl;
-            cout << "│1. Adaugare angajat          │" << endl << "│                             │" << endl;
-            cout << "│2. Modificare angajat        │" << endl << "│                             │" << endl;
-            cout << "│3. Stergere angajat          │" << endl << "│                             │" << endl;
+            cout << "│1. Adauga angajat            │" << endl << "│                             │" << endl;
+            cout << "│2. Modifica angajat          │" << endl << "│                             │" << endl;
+            cout << "│3. Sterge angajat            │" << endl << "│                             │" << endl;
             cout << "│4. Cautare Angajat dupa CNP  │" << endl << "│                             │" << endl;
             cout << "│5. Afisare lista angajati    │" << endl << "│                             |" << endl;
             cout << "└─────────────────────────────┘" << endl;
+            cout << endl << " > Introduceti optiunea dvs: ";
             cin >> opt;
-            if (!(opt >= 0 && opt <=6))
-                throw invalid_argument("Introduceti o optiune de la 0 la 3");
+            if (!(opt >= 0 && opt <=5))
+                throw invalid_argument("Introduceti o optiune de la 0 la 5");
         }    
         catch (const invalid_argument& e) {
             cerr << "Optiune invalida: " << e.what() << endl;
@@ -716,6 +740,24 @@ void Service::meniu_angajati()
                                     j++;
                             }
                         }
+                        else if ((*i)->getTip() == "Receptioner")
+                        {
+                            Receptioner* r = nullptr;
+                            Receptioner* i_sters = (Receptioner*)(*i);
+                            for (auto& j : angajati)
+                            {
+                                if (j->getTip() == "Receptioner" &&
+                                    j->get_ID() != id_cautat)
+                                    {
+                                        r = (Receptioner*)j;
+                                    }
+                            }  
+                            if (r != nullptr)
+                            {
+                                for (auto k : i_sters->get_lista_ID())
+                                    r->adauga_lista_ID(k);
+                            }                                  
+                        }
                         delete *i;
                         angajati.erase(i);
                         cout << "Angajat sters.";
@@ -755,6 +797,167 @@ void Service::meniu_angajati()
                     break;
                 }
                 afisare_lista_angajati();
+                wait_enter();
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+void Service::meniu_electrocasnice()
+{
+    int opt;
+    bool gasit;
+    string data;
+    vector<string> date;
+    Electrocasnic* e;
+    vector<string> electrocasnice_posibile = {"Televizor", "Frigider", "MasinaSpalat"};
+    bool ruleaza = true;
+    while (ruleaza)
+    {
+    try
+        {
+            clear_screen();
+            cout << "   ┌──────────────────────┐" << endl;
+            cout << "   │ MENIU ELECTROCASNICE │" << endl;
+            cout << "   └──────────────────────┘" << endl << endl;
+            cout << "┌─────────────────────────────┐" << endl;
+            cout << "│0. Inapoi                    │" << endl << "│                             │" << endl;
+            cout << "│1. Adauga electrocasnic      │" << endl << "│                             │" << endl;
+            cout << "│2. Sterge electrocasnic      │" << endl << "│                             │" << endl;
+            cout << "│3. Afisare catalog           │" << endl << "│                             │" << endl;
+            cout << "│4. Afisare Lista reparatii   │" << endl << "│                             │" << endl;
+            cout << "│5. Afisare aparate aruncate  │" << endl << "│                             |" << endl;
+            cout << "└─────────────────────────────┘" << endl;
+            cout << endl << " > Introduceti optiunea dvs: ";
+            cin >> opt;
+            if (!(opt >= 0 && opt <=5))
+                throw invalid_argument("Introduceti o optiune de la 0 la 5");
+        }    
+        catch (const invalid_argument& e) {
+            cerr << "Optiune invalida: " << e.what() << endl;
+        }
+        switch (opt)
+        {
+            case 0:
+                ruleaza = false;
+                break;
+            case 1:
+                clear_screen();
+                cin.ignore();
+                cout << "Introduceti datele aparatului: " << endl;
+                cout << "(Tip,Marca,Model,An fabricatie,Pret catalog,Specificatie)" << endl;
+                getline(cin, data);
+                date = split(data, ',');
+                cout << endl;
+                if (date.size() < 6)
+                {
+                    cout << "EROARE: Date insuficiente!" << endl;
+                    cout << endl << "[Apasati ENTER pentru a continua...]";
+                    cin.ignore(1000, '\n');
+                    break;
+                }
+                for (auto& i : electrocasnice_posibile)
+                    if (i == date[0])
+                    {
+                        try
+                        {
+                            e = ElectrocasnicFactory::creareElectrocasnic(data);
+                            if (e->getTip() == "Televizor")
+                            {
+                                ((Televizor*)e)->set_diagonala(stod(date[5]));
+                            }
+                            else if (e->getTip() == "MasinaSpalat")
+                            {
+                                ((MasinaSpalat*)e)->set_capacitate(stod(date[5]));
+                            }
+                            else if (e->getTip() == "Frigider")
+                            {
+                                if (date[5] == "0")
+                                    ((Frigider*)e)->set_congelator(0);
+                                else
+                                    ((Frigider*)e)->set_congelator(1);
+                            }
+                            adauga_electrocasnic(e);
+                            }
+                        catch(const std::exception& e)
+                        {
+                            cout << "Electrocasnic invalid" << e.what() << endl << endl;
+                        }        
+                    }
+                e = nullptr;
+                cout << endl << "[Apasati ENTER pentru a continua...]";
+                cin.get();
+                break;      
+            case 2:
+                clear_screen();
+                if (electrocasnice.empty())
+                {
+                    cout << "Nu exista electrocasnice in catalog!" << endl;
+                    wait_enter();
+                    break;
+                }
+                afisare_lista_electrocasnice();
+                cout << "Alegeti marca si modelul: " << endl;
+                cout << "(Marca Model)" << endl << endl;
+                cin.get();
+                getline(cin, data);
+                clear_screen();
+                gasit = false;
+                for (auto i = electrocasnice.begin(); i != electrocasnice.end(); i++)
+                {
+                    if ((*i)->getMarca() + " " + (*i)->getModel() == data)
+                    {
+                        delete *i;
+                        electrocasnice.erase(i);
+                        gasit = true;
+                        break;
+                    }
+                }
+                if (!gasit)
+                {
+                    cout << "EROARE: aparatul nu a fost gasit" << endl;
+                    cout << endl << "[Apasati ENTER pentru a continua...]";
+                    cin.get();
+                    break;
+                }
+                else
+                    cout << "Electrocasnic sters.";
+                cout << endl << "[Apasati ENTER pentru a continua...]";
+                cin.get();
+                break;
+            case 3:
+                clear_screen();
+                if (electrocasnice.empty())
+                {
+                    cout << "Nu exista electrocasnice!" << endl;
+                    wait_enter();
+                    break;
+                }
+                afisare_lista_electrocasnice();
+                wait_enter();
+                break;
+            case 4:
+                clear_screen();
+                cout << "Alegeti CNP-ul: ";
+                cin >> info_nou;
+                gasit = false;
+                for (auto& i : angajati)
+                {
+                    if (i->get_CNP() == info_nou)
+                    {
+                        gasit = true;
+                        a = i;
+                    }
+                }
+                if (!gasit)
+                {
+                    cout << "EROARE: CNP-ul nu a fost gasit";
+                    wait_enter();
+                    break;
+                }
+                afisare_dupa_CNP(info_nou);
                 wait_enter();
                 break;
             default:
@@ -823,7 +1026,10 @@ void Service::meniu()
                 clear_screen();
                 meniu_angajati();
                 break;
-
+            case 5:
+                clear_screen();
+                meniu_electrocasnice();
+                break;
             case 7:
                 clear_screen();
                 generare_rapoarte();

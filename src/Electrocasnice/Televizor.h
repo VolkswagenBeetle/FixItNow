@@ -12,4 +12,5 @@ class Televizor : public Electrocasnic
         string getTip() const override {return "Televizor";}
         Televizor(string, string, int, double, double);
         void afisare(ostream &o) const override;
+        void set_diagonala(double d){diagonala = d;};
 };

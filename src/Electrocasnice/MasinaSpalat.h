@@ -12,4 +12,5 @@ class MasinaSpalat : public Electrocasnic
         string getTip() const override {return "MasinaSpalat";}
         MasinaSpalat(string, string, int, double, double);
         void afisare(ostream& o) const override;
+        void set_capacitate(double c){capacitate = c;};
 };

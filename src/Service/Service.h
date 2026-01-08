@@ -43,6 +43,7 @@ class Service
         void adauga_electrocasnic(Electrocasnic* e);
         void scoate_electrocasnic(Electrocasnic* e);
         void adauga_cerere(Cerere* c);
+        void afisare_lista_electrocasnice();
         bool tehnician_eligibil(Tehnician* t, Cerere* c);
         Tehnician* cauta_tehnician(Cerere*c);
         bool min_angajati();
@@ -61,4 +62,6 @@ class Service
         void generare_raport_electrocasnice();
         void generare_rapoarte();
         void meniu_angajati();
+        void meniu_electrocasnice();
+        void afisare_cereri_finalizate();
 };
