@@ -29,6 +29,23 @@ const double Tehnician::get_salariu() const
     return sum;
 } 
 
+void Tehnician::adauga_cerere_activa(int ID_cerere)
+{
+    cereri_active++;
+    id_cereri_active.push_back(ID_cerere);
+}
+
+void Tehnician::scoate_cerere_activa(int ID_cerere)
+{
+    cereri_active--;
+    for (auto i = id_cereri_active.begin(); i != id_cereri_active.end(); i++)
+        if (*i == ID_cerere)
+        {
+            id_cereri_active.erase(i);
+            break;
+        }
+}
+
 void Tehnician::afisare(ostream &o) const
 {
     o << getTip() << endl;

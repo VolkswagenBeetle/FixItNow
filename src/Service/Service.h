@@ -60,4 +60,5 @@ class Service
         void generare_raport_top_3();
         void generare_raport_electrocasnice();
         void generare_rapoarte();
+        void meniu_angajati();
 };

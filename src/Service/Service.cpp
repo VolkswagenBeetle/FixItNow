@@ -219,9 +219,9 @@ void Service::simuleaza_tic()
     if (!cereri_asignate.empty())
     {
         auto i = cereri_asignate.begin();
-        bool a_muncit = false;
         while (i != cereri_asignate.end())
         {
+            bool a_muncit = false;
             Cerere* c = *i;
             for (auto& j : muncitori_tic_curent)
                 if (c->get_tehnician()->get_ID() == j)
@@ -239,6 +239,7 @@ void Service::simuleaza_tic()
                     c->get_tehnician()->adauga_bonus(0.02 * c->get_pret());
                     cereri_finalizate.push_back(c);
                     i = cereri_asignate.erase(i);
+                    c->get_tehnician()->scoate_cerere_activa(c->getID());
                     cout << "Cererea " << c->getID() << " a fost finalizata cu succes" << endl;
                 }
                 else i++;
@@ -257,9 +258,10 @@ void Service::simuleaza_tic()
             {
                 cereri_asignate.push_back(c);
                 c->asigneaza_tehnician(t);
-                t->adauga_cerere();
+                t->adauga_cerere_activa(c->getID());
                 i = cereri_depuse.erase(i);
-                cout << c->get_timestamp() << "    Cererea " << c->getID() << " a fost asignata tehnicianului " << t->get_nume() << endl << endl;
+                cout << c->get_timestamp() << "    Cererea " << c->getID() << " a fost asignata tehnicianului " << t->get_nume()
+                     << "(ID: " << c->get_tehnician()->get_ID() << ")" << endl << endl;
             }
             else
                 i++;
@@ -267,9 +269,9 @@ void Service::simuleaza_tic()
     }
     if (!cereri_depuse.empty())
     {
-        cout << "Cereri in asteptare: #";
+        cout << "Cereri in asteptare: ";
         for (auto& i : cereri_depuse)
-            cout << i->getID() << ' ';   
+            cout << "#" << i->getID() << ' ';   
         cout << endl;
     }
     if (cereri_depuse.empty() && cereri_asignate.empty())
@@ -376,7 +378,10 @@ void Service::afisare_status_curent()
         {
             cout << " | ID: " << c->getID() << endl
                  << " | Produs: " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca() << endl 
-                 << " | Tehnician: " << c->get_tehnician()->get_nume() << "(ID: "<< c->get_tehnician()->get_ID() << ")" << endl 
+                 << " | Tehnician: " << c->get_tehnician()->get_nume() << "(ID: "<< c->get_tehnician()->get_ID() << ")";
+            if(c->get_tehnician()->get_id_cereri_active()[0] == c->getID())
+            cout << "           [ACTIVA]";
+            cout << endl
                  << " | Timp ramas: " << c->get_timp_ramas() << " ticuri" << endl
                  << " | Pret: " << c->get_pret() << " ticuri" << endl << endl;
         }
@@ -389,7 +394,7 @@ void Service::afisare_status_curent()
         for (auto& c : cereri_depuse)
         {
             cout << " | ID: " << c->getID() << endl
-                 << " | Produs: " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca() << endl;
+                 << " | Produs: " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca() << endl << endl;
         }
     }
 }
@@ -538,6 +543,19 @@ void Service::afisare_optiuni()
     cout << endl << " > Introduceti optiunea dvs: ";
 }
 
+void Service::meniu_angajati()
+{
+    cout << "      ┌────────────────┐" << endl;
+    cout << "      │ MENIU ANGAJATI │" << endl;
+    cout << "      └────────────────┘" << endl << endl;
+    cout << "┌─────────────────────────────┐" << endl;
+    cout << "│0. Iesire                    │" << endl << "│                              │" << endl;
+    cout << "│1. Adaugare angajat          │" << endl << "│                              │" << endl;
+    cout << "│2. Modificare angajat        │" << endl << "│                              │" << endl;
+    cout << "│3. Stergere angajat          │" << endl << "│                              │" << endl;
+    cout << "└─────────────────────────────┘" << endl;
+}
+
 void wait_enter() {
     cout << "\n[Apasati ENTER pentru a continua...]";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -572,7 +590,7 @@ void Service::meniu()
                 clear_screen();
                 cout << "Introduceti numarul testului: ";
                 cin >> nume_fisier;
-                nume_fisier = "tests/test" + nume_fisier + ".csv";
+                nume_fisier = "/mnt/c/C++ Projects/Proiect_POO/tests/test" + nume_fisier + ".csv";
                 cout << endl;
                 incarca_date(nume_fisier);
                 wait_enter();
@@ -598,6 +616,11 @@ void Service::meniu()
                 clear_screen();
                 simuleaza_tic();
                 wait_enter();
+                break;
+
+            case 4:
+                clear_screen();
+                meniu_angajati();
                 break;
 
             case 7:

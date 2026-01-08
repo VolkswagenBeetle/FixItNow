@@ -8,6 +8,7 @@ class Tehnician : public Angajat
         int cereri_active;
         int bonus;
         vector<string> lista_electrocasnice;
+        vector<int> id_cereri_active;
     public:
         Tehnician();
         Tehnician(string, string, string,
@@ -18,8 +19,9 @@ class Tehnician : public Angajat
         void afisare(ostream &o) const override; 
         string getTip() const override{return "Tehnician";};
         int get_nr_cereri(){return cereri_active;};
-        void adauga_cerere(){cereri_active++;};
-        void scoate_cerere(){cereri_active--;};
+        void adauga_cerere_activa(int);
+        void scoate_cerere_activa(int);
         void adauga_bonus(int b);
+        vector<int> get_id_cereri_active(){return id_cereri_active;};
 };
 //de adaugat cererile la salariu
