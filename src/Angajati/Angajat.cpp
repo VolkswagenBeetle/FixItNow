@@ -3,11 +3,6 @@
 
 int Angajat::current_ID = 1;
 
-void Angajat::set_nume(string s)
-{
-    nume = s;
-}
-
 void Angajat::set_data_angajare(int d[3])
 {
     for (int i = 0; i < 3; i++)

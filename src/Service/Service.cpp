@@ -358,11 +358,6 @@ void Service::afisare_lista_angajati()
         cout << *i << endl;
 }
 
-void Service::modifica_angajat(Angajat* a)
-{
-    
-}
-
 void Service::afisare_status_curent()
 {
     cout << "       ┌──────────────┐       " << endl;
@@ -406,7 +401,7 @@ void Service::generare_raport_top_3()
         cout << "Nu a putut fi generat raportul top 3: Nu sunt suficienti angajati!" << endl; 
         return;
     }
-    ofstream g("raport_top3.csv");
+    ofstream g("../raport_top3.csv");
     vector <Tehnician*> tehnicieni;
     for (auto& angajat : angajati)
     {
@@ -449,6 +444,7 @@ void Service::generare_raport_top_3()
     for (int k = 0; k < 3; k++)
         g << *tehnicieni_top_3[k];
     g.close();
+    cout << "Raport top 3 generat." << endl;
 }
 
 void Service::generare_raport_electrocasnice()
@@ -456,7 +452,7 @@ void Service::generare_raport_electrocasnice()
     bool schimba;
     if (cereri_depuse.size() > 2)
     {
-        ofstream g("cereri_asteptare.csv");
+        ofstream g("../cereri_asteptare.csv");
         Cerere* aux;
         for (auto i = cereri_depuse.begin(); i != cereri_depuse.end() - 1; i++)
             for (auto j = i + 1; j != cereri_depuse.end(); j++)
@@ -499,6 +495,7 @@ void Service::generare_raport_electrocasnice()
         }
             g.close();
     }
+    cout << "Raport cereri asteptare generat." << endl;
 }
 
 void Service::generare_rapoarte()
@@ -508,7 +505,7 @@ void Service::generare_rapoarte()
     if (!cereri_asignate.empty())
     {
         int durata;
-        ofstream g("tehnician_durata.csv");
+        ofstream g("../tehnician_durata.csv");
         int Max = -1;
         Tehnician* t;
         for (auto& i : cereri_asignate)
@@ -519,9 +516,18 @@ void Service::generare_rapoarte()
             }
         g << *t << endl << "Durata totala: " << Max;
         g.close();
+        cout << "Raport tehnician generat." << endl;
     }
+    else
+        cout <<"Raportul tehnician nu a putut fi generat: Nu exista cereri asignate." << endl;
 
     generare_raport_electrocasnice();
+}
+
+void wait_enter() {
+    cout << endl << "[Apasati ENTER pentru a continua...]";
+    cin.ignore(1000, '\n');
+    cin.get();
 }
 
 void Service::afisare_optiuni()
@@ -545,21 +551,216 @@ void Service::afisare_optiuni()
 
 void Service::meniu_angajati()
 {
-    cout << "      ┌────────────────┐" << endl;
-    cout << "      │ MENIU ANGAJATI │" << endl;
-    cout << "      └────────────────┘" << endl << endl;
-    cout << "┌─────────────────────────────┐" << endl;
-    cout << "│0. Iesire                    │" << endl << "│                              │" << endl;
-    cout << "│1. Adaugare angajat          │" << endl << "│                              │" << endl;
-    cout << "│2. Modificare angajat        │" << endl << "│                              │" << endl;
-    cout << "│3. Stergere angajat          │" << endl << "│                              │" << endl;
-    cout << "└─────────────────────────────┘" << endl;
-}
-
-void wait_enter() {
-    cout << "\n[Apasati ENTER pentru a continua...]";
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    cin.get();
+    int opt, opt2, id_cautat;
+    bool gasit;
+    string data, info_nou;
+    vector<string> date;
+    Angajat* a;
+    vector<string> angajati_posibili = {"Tehnician", "Receptioner", "Supervizor"};
+    bool ruleaza = true;
+    while (ruleaza)
+    {
+    try
+        {
+            clear_screen();
+            cout << "      ┌────────────────┐" << endl;
+            cout << "      │ MENIU ANGAJATI │" << endl;
+            cout << "      └────────────────┘" << endl << endl;
+            cout << "┌─────────────────────────────┐" << endl;
+            cout << "│0. Inapoi                    │" << endl << "│                             │" << endl;
+            cout << "│1. Adaugare angajat          │" << endl << "│                             │" << endl;
+            cout << "│2. Modificare angajat        │" << endl << "│                             │" << endl;
+            cout << "│3. Stergere angajat          │" << endl << "│                             │" << endl;
+            cout << "│4. Cautare Angajat dupa CNP  │" << endl << "│                             │" << endl;
+            cout << "│5. Afisare lista angajati    │" << endl << "│                             |" << endl;
+            cout << "└─────────────────────────────┘" << endl;
+            cin >> opt;
+            if (!(opt >= 0 && opt <=6))
+                throw invalid_argument("Introduceti o optiune de la 0 la 3");
+        }    
+        catch (const invalid_argument& e) {
+            cerr << "Optiune invalida: " << e.what() << endl;
+        }
+        switch (opt)
+        {
+            case 0:
+                ruleaza = false;
+                break;
+            case 1:
+                clear_screen();
+                cin.ignore();
+                cout << "Introduceti datele angajatului: " << endl;
+                cout << "(Tip,Nume,Prenume,CNP,zi_angajare,luna_angajare,an_angajare,Oras)" << endl;
+                getline(cin, data);
+                date = split(data, ',');
+                cout << endl;
+                if (date.size() < 8)
+                {
+                    cout << "EROARE: Date insuficiente!" << endl;
+                    cout << endl << "[Apasati ENTER pentru a continua...]";
+                    cin.ignore(1000, '\n');
+                    break;
+                }
+                for (auto& i : angajati_posibili)
+                    if (i == date[0])
+                    {
+                        try
+                        {
+                            a = AngajatFactory::creareAngajat(data);
+                            if (a->getTip() == "Tehnician" && date.size() > 8)
+                            {
+                                for (int j = 8; j < date.size(); j++)
+                                    ((Tehnician*)a)->adauga_lista_electrocasnice(date[j]);
+                            }
+                            angajeaza(a);
+                            }
+                        catch(const std::exception& e)
+                        {
+                            cout << "Angajat invalid" << e.what() << endl << endl;
+                        }        
+                    }
+                a = nullptr;
+                cout << endl << "[Apasati ENTER pentru a continua...]";
+                cin.ignore(1000, '\n');
+                break;
+            case 2:
+                clear_screen();
+                afisare_lista_angajati();
+                cout << "Alegeti ID-ul: ";
+                cin >> id_cautat;
+                clear_screen();
+                gasit = false;
+                for (auto& i : angajati)
+                {
+                    if (i->get_ID() == id_cautat)
+                    {
+                        gasit = true;
+                        a = i;
+                    }
+                }
+                if (!gasit)
+                {
+                    cout << "EROARE: ID-ul nu a fost gasit";
+                    break;
+                }
+                cout << *a << endl << endl
+                     << "1. Modifica nume" << endl << endl 
+                     << "2. Modifica prenume" << endl << endl 
+                     << "3. Modifica oras" << endl << endl;
+                cout <<" > Introduceti optiunea dvs: ";
+                cin >> opt2;
+                if (opt2 == 1)
+                {
+                    cout <<" > Introduceti numele nou: ";
+                    cin >> info_nou;
+                    a->set_nume(info_nou);
+                }
+                if (opt2 == 2)
+                {
+                    cout <<" > Introduceti prenumele nou: ";
+                    cin >> info_nou;
+                    a->set_prenume(info_nou);
+                }
+                if (opt2 == 3)
+                {
+                    cout <<" > Introduceti orasul nou: ";
+                    cin >> info_nou;
+                    a->set_oras(info_nou);
+                }
+                cout << "Modificare efectuata!" << endl;
+                wait_enter();
+                break;
+            case 3:
+                clear_screen();
+                if (angajati.empty())
+                {
+                    cout << "Nu exista angajati!" << endl;
+                    wait_enter();
+                    break;
+                }
+                afisare_lista_angajati();
+                cout << "Alegeti ID-ul: ";
+                cin >> id_cautat;
+                clear_screen();
+                gasit = false;
+                for (auto& i : angajati)
+                {
+                    if (i->get_ID() == id_cautat)
+                    {
+                        gasit = true;
+                        a = i;
+                        break;
+                    }
+                }
+                if (!gasit)
+                {
+                    cout << "EROARE: ID-ul nu a fost gasit" << endl;
+                    wait_enter();
+                    break;
+                }
+                for (auto i = angajati.begin(); i != angajati.end(); i++)
+                {
+                    if ((*i)->get_ID() == id_cautat)
+                    {
+                        if ((*i)->getTip() == "Tehnician")
+                        {
+                            auto j = cereri_asignate.begin();
+                            while (j != cereri_asignate.end())
+                            {
+                                if ((*j)->get_tehnician()->get_ID() == id_cautat)
+                                {   
+                                    cereri_depuse.push_back(*j);
+                                    j = cereri_asignate.erase(j);
+                                }
+                                else
+                                    j++;
+                            }
+                        }
+                        delete *i;
+                        angajati.erase(i);
+                        cout << "Angajat sters.";
+                        break;
+                    }
+                }
+                wait_enter();
+                break;
+            case 4:
+                clear_screen();
+                cout << "Alegeti CNP-ul: ";
+                cin >> info_nou;
+                gasit = false;
+                for (auto& i : angajati)
+                {
+                    if (i->get_CNP() == info_nou)
+                    {
+                        gasit = true;
+                        a = i;
+                    }
+                }
+                if (!gasit)
+                {
+                    cout << "EROARE: CNP-ul nu a fost gasit";
+                    wait_enter();
+                    break;
+                }
+                afisare_dupa_CNP(info_nou);
+                wait_enter();
+                break;
+            case 5:
+                clear_screen();
+                if (angajati.empty())
+                {
+                    cout << "Nu exista angajati!" << endl;
+                    wait_enter();
+                    break;
+                }
+                afisare_lista_angajati();
+                wait_enter();
+                break;
+            default:
+                break;
+        }
+    }
 }
 
 void Service::meniu()

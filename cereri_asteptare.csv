@@ -1,13 +1,9 @@
 
 -----Frigider-----
-   ---Arctic---
-      BasicLine (ID: 110)
    ---Liebherr---
       Premium (ID: 104)
 
 -----MasinaSpalat-----
-   ---Arctic---
-      EcoLine (ID: 111)
    ---Bosch---
       Serie6 (ID: 108)
       Serie6 (ID: 116)
@@ -15,4 +11,3 @@
 -----Televizor-----
    ---Samsung---
       QLED_4K (ID: 113)
-      QLED_4K (ID: 112)

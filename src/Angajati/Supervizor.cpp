@@ -17,5 +17,5 @@ void Supervizor::afisare(ostream &o) const
 {
     o << getTip() << endl;  
     Angajat::afisare(o);
-    o << endl << endl;
+    o << endl;
 }

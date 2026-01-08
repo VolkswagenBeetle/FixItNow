@@ -28,7 +28,9 @@ class Angajat
         string get_nume(){return nume;};
         string get_prenume(){return prenume;};
         string get_CNP(){return CNP;};
-        void set_nume(string);
+        void set_nume(string n){nume = n;};
+        void set_prenume(string p){prenume = p;};
+        void set_oras(string o){oras_domiciliu = o;};
         void set_data_angajare(int[]);
         bool CNP_valid(const string& c);
         Angajat();
