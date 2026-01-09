@@ -660,18 +660,23 @@ void Service::cerere_noua()
     {
         cout << "EROARE: Date insuficiente" << endl;
         cout << endl << "[Apasati ENTER pentru a continua...]";
-        cin.ignore(1000, '\n');
         return;
     }
     try
-        {
-        e = ElectrocasnicFactory::creareElectrocasnic(data);
-        adauga_electrocasnic(e);
+        {   
+            Electrocasnic* e;
+            e = ElectrocasnicFactory::creareElectrocasnic(data);
+            Cerere* c = new Cerere(e, stoi(date[6]));
+            adauga_cerere(c);
+            if(exista_in_catalog(e))
+                cout << "Cerere adaugata." << endl;
         }
         catch(const std::exception& e)
         {
             cout << "Electrocasnic invalid" << e.what() << endl << endl;
         }
+        cout << endl << "[Apasati ENTER pentru a continua...]";
+        cin.get();
 }
 
 void Service::afisare_optiuni()
