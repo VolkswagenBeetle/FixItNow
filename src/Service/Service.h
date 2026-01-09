@@ -67,4 +67,5 @@ class Service
         void afisare_produse_finalizate();
         void afisare_produse_aruncate();
         void afisare_lista_cereri();
+        void cerere_noua();
 };

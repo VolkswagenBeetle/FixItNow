@@ -646,6 +646,34 @@ void wait_enter() {
     cin.get();
 }
 
+void Service::cerere_noua()
+{
+    clear_screen();
+    cin.ignore();
+    cout << "Introduceti cererea noua: " << endl;
+    cout << "(Tip,Marca,Model,An fabricatie,Specificatie[Diagonala, Capacitate, Congelator],Complexitate)" << endl;
+    string data;
+    getline(cin, data);
+    vector<string> date;
+    date = split(data, ',');
+    if (date.size() < 7)
+    {
+        cout << "EROARE: Date insuficiente" << endl;
+        cout << endl << "[Apasati ENTER pentru a continua...]";
+        cin.ignore(1000, '\n');
+        return;
+    }
+    try
+        {
+        e = ElectrocasnicFactory::creareElectrocasnic(data);
+        adauga_electrocasnic(e);
+        }
+        catch(const std::exception& e)
+        {
+            cout << "Electrocasnic invalid" << e.what() << endl << endl;
+        }
+}
+
 void Service::afisare_optiuni()
 {
     cout << "       ┌───────────────┐" << endl;
@@ -957,24 +985,8 @@ void Service::meniu_electrocasnice()
                     {
                         try
                         {
-                            e = ElectrocasnicFactory::creareElectrocasnic(data);
-                            if (e->getTip() == "Televizor")
-                            {
-                                ((Televizor*)e)->set_diagonala(stod(date[5]));
-                            }
-                            else if (e->getTip() == "MasinaSpalat")
-                            {
-                                ((MasinaSpalat*)e)->set_capacitate(stod(date[5]));
-                            }
-                            else if (e->getTip() == "Frigider")
-                            {
-                                if (date[5] == "0")
-                                    ((Frigider*)e)->set_congelator(0);
-                                else
-                                    ((Frigider*)e)->set_congelator(1);
-                            }
                             adauga_electrocasnic(e);
-                            }
+                        }
                         catch(const std::exception& e)
                         {
                             cout << "Electrocasnic invalid" << e.what() << endl << endl;
@@ -1114,10 +1126,10 @@ void Service::meniu()
                 meniu_electrocasnice();
                 break;
 
-            // case 6:
-            //     clear_screen();
-            //     meniu_electrocasnice();
-            //     break;
+            case 6:
+                clear_screen();
+                cerere_noua();
+                break;
 
             case 7:
                 clear_screen();
