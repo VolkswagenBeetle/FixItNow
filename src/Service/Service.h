@@ -20,6 +20,7 @@
 #include <thread>
 #include <chrono>
 #include "../misc/clearscreen.h"
+#include <map>
 
 using namespace std;
 
@@ -63,5 +64,7 @@ class Service
         void generare_rapoarte();
         void meniu_angajati();
         void meniu_electrocasnice();
-        void afisare_cereri_finalizate();
+        void afisare_produse_finalizate();
+        void afisare_produse_aruncate();
+        void afisare_lista_cereri();
 };

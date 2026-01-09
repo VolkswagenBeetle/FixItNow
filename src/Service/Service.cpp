@@ -102,10 +102,11 @@ void Service::adauga_cerere(Cerere* c)
     if (!exista_in_catalog(c->getElectrocasnic()))
     {
         cereri_aruncate.push_back(c);
+        c->set_status("IMPOSIBIL");
         cout << "Cerere aruncata: Nu exista produsul in catalog" << endl << endl;
         return;
     }
-    if (c->get_status() == "IMPOSIBILA")
+    else if (c->get_status() == "IMPOSIBIL")
     {
         cereri_aruncate.push_back(c);
         cout << "Cerere aruncata: Complexitate 0" << endl << endl;
@@ -229,8 +230,12 @@ void Service::simuleaza_tic()
         auto i = cereri_asignate.begin();
         while (i != cereri_asignate.end())
         {
-            bool a_muncit = false;
             Cerere* c = *i;
+            if (c->get_tehnician() == nullptr) {
+                i = cereri_asignate.erase(i); 
+                continue;
+            }
+            bool a_muncit = false;
             for (auto& j : muncitori_tic_curent)
                 if (c->get_tehnician()->get_ID() == j)
                     a_muncit = true;
@@ -257,15 +262,25 @@ void Service::simuleaza_tic()
     }
     if (!cereri_depuse.empty())
     {
-    auto i = cereri_depuse.begin();
+        auto i = cereri_depuse.begin();
         while (i != cereri_depuse.end())
         {
             Cerere* c = *i;
+            if (c->get_status() == "IMPOSIBIL") {
+                i++; 
+                continue;
+            }
             Tehnician* t = cauta_tehnician(c);
             if (t != nullptr)
             {
                 cereri_asignate.push_back(c);
                 c->asigneaza_tehnician(t);
+                if (c->get_tehnician() == nullptr) {
+                     cout << "Asignare esuata pentru cererea " << c->getID() << endl;
+                     cereri_asignate.pop_back(); 
+                     i++;
+                     continue;
+                }
                 t->adauga_cerere_activa(c->getID());
                 i = cereri_depuse.erase(i);
                 cout << c->get_timestamp() << "    Cererea " << c->getID() << " a fost asignata tehnicianului " << t->get_nume()
@@ -412,9 +427,56 @@ void Service::afisare_status_curent()
     }
 }
 
-void Service::afisare_cereri_finalizate()
+void Service::afisare_produse_finalizate()
 {
-    
+    if (!cereri_finalizate.empty())
+    {
+        cout << "-----Produse reparate-----" << endl << endl;
+        for (auto i : cereri_finalizate)
+            cout << (*i->getElectrocasnic()) << endl;
+    }
+    else
+        cout << "Nu exista produse reparate inca." << endl;
+}
+
+void Service::afisare_produse_aruncate()
+{
+    cout << "-----Produse aruncate-----" << endl << endl;
+    if (!cereri_aruncate.empty())
+    {
+        map<string, int> aparitii_aruncate;
+        for (auto i : cereri_aruncate)
+        {
+            aparitii_aruncate[i->getElectrocasnic()->getMarca() + " " + i->getElectrocasnic()->getModel()]++;
+        }
+
+        vector<pair<string, int>> lista_aparitii_aruncate;
+        for (auto i : aparitii_aruncate)
+        {
+            lista_aparitii_aruncate.push_back(i);
+        }
+
+        pair<string, int> aux;
+        for (int i = 0; i < lista_aparitii_aruncate.size() - 1; i++)
+            for (int j = i + 1; j < lista_aparitii_aruncate.size(); j++)
+                if (lista_aparitii_aruncate[i].second < lista_aparitii_aruncate[j].second)
+                {
+                    aux = lista_aparitii_aruncate[i];
+                    lista_aparitii_aruncate[i] = lista_aparitii_aruncate[j];
+                    lista_aparitii_aruncate[j]= aux;
+                }
+
+        for (auto i : lista_aparitii_aruncate)
+        {
+            if (i.second > 1)
+                cout << "   -" << i.first << "    (apare de " << i.second << " ori)";
+            else
+                cout << "   -"  << i.first;
+            cout << endl << endl;
+        }
+    }
+    else
+        cout << "Nu exista produse aruncate" << endl;
 }
 
 void Service::generare_raport_top_3()
@@ -547,6 +609,37 @@ void Service::generare_rapoarte()
     generare_raport_electrocasnice();
 }
 
+void Service::afisare_lista_cereri()
+{
+    cout << "-----Cereri in lucru-----" << endl << endl;
+    if (cereri_asignate.empty())
+        cout << "   Nu sunt cereri in lucru." << endl << endl;
+    else
+        for (auto& c : cereri_asignate)
+            cout << *c << endl;
+            
+    cout << "-----Cereri in asteptare-----" << endl << endl;
+    if (cereri_depuse.empty())
+        cout << "   Nu sunt cereri in asteptare." << endl << endl;
+    else
+        for (auto& c : cereri_depuse)
+            cout << *c << endl;
+
+    cout << "-----Cereri finalizate-----" << endl << endl;
+    if (cereri_finalizate.empty())
+        cout << "   Nu sunt cereri finalizate." << endl << endl;
+    else
+        for (auto& c : cereri_finalizate)
+            cout << "   " << *c << endl;
+
+    cout << "-----Cereri aruncate-----" << endl << endl;
+    if (cereri_aruncate.empty())
+        cout << "   Nu sunt cereri aruncate." << endl << endl;
+    else
+        for (auto& c : cereri_aruncate)
+            cout << *c << endl;
+}
+
 void wait_enter() {
     cout << endl << "[Apasati ENTER pentru a continua...]";
     cin.ignore(1000, '\n');
@@ -565,9 +658,10 @@ void Service::afisare_optiuni()
     cout << "│3. Simulare 1 tic            │" << endl << "│                             │" << endl;
     cout << "│4. Gestiune angajati         │" << endl << "│                             │" << endl;
     cout << "│5. Gestiune electrocasnice   │" << endl << "│                             │" << endl;
-    cout << "│6. Gestiune cereri           │" << endl << "│                             │" << endl;
+    cout << "│6. Cerere noua               │" << endl << "│                             │" << endl;
     cout << "│7. Generare rapoarte         │" << endl << "│                             │" << endl;
-    cout << "│8. Afisare status curent     │" << endl;
+    cout << "│8. Lista cereri              │" << endl << "│                             │" << endl;
+    cout << "│9. Afisare status curent     │" << endl;
     cout << "└─────────────────────────────┘" << endl;
     cout << endl << " > Introduceti optiunea dvs: ";
 }
@@ -940,24 +1034,12 @@ void Service::meniu_electrocasnice()
                 break;
             case 4:
                 clear_screen();
-                cout << "Alegeti CNP-ul: ";
-                cin >> info_nou;
-                gasit = false;
-                for (auto& i : angajati)
-                {
-                    if (i->get_CNP() == info_nou)
-                    {
-                        gasit = true;
-                        a = i;
-                    }
-                }
-                if (!gasit)
-                {
-                    cout << "EROARE: CNP-ul nu a fost gasit";
-                    wait_enter();
-                    break;
-                }
-                afisare_dupa_CNP(info_nou);
+                afisare_produse_finalizate();
+                wait_enter();
+                break;
+            case 5:
+                clear_screen();
+                afisare_produse_aruncate();
                 wait_enter();
                 break;
             default:
@@ -1026,10 +1108,17 @@ void Service::meniu()
                 clear_screen();
                 meniu_angajati();
                 break;
+
             case 5:
                 clear_screen();
                 meniu_electrocasnice();
                 break;
+
+            // case 6:
+            //     clear_screen();
+            //     meniu_electrocasnice();
+            //     break;
+
             case 7:
                 clear_screen();
                 generare_rapoarte();
@@ -1037,6 +1126,12 @@ void Service::meniu()
                 break;
 
             case 8:
+                clear_screen();
+                afisare_lista_cereri();
+                wait_enter();
+                break;
+
+            case 9:
                 clear_screen();
                 afisare_status_curent();
                 wait_enter();

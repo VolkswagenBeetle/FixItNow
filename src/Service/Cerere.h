@@ -34,4 +34,5 @@ class Cerere
         friend ostream& operator<<(ostream& o, const Cerere& c);
         Tehnician* get_tehnician(){return tehnician_asignat;};
         double get_pret(){return pret;};
+        void set_status(string s){status = s;};
 };  

@@ -33,8 +33,6 @@ void Cerere::asigneaza_tehnician(Tehnician *tech)
         tehnician_asignat = tech;
         status = "ASIGNATA";
     }
-    else
-        throw invalid_argument("Cererea este imposibila - Produs nereparabil");
 }
 
 void Cerere::proceseaza_tic()
@@ -46,7 +44,7 @@ void Cerere::proceseaza_tic()
 }
 
 ostream& operator<<(ostream& o, const Cerere& c) {
-    o << "-----" << c.timestamp << "-----" << endl;
+    o << "---" << c.timestamp << "---" << endl;
     o << "Cerere #" << c.ID << endl;
     o << "Status: ";
     if (c.status == "DEPUSA") o << "In Asteptare";
@@ -61,7 +59,7 @@ ostream& operator<<(ostream& o, const Cerere& c) {
     else if (c.status == "FINALIZATA") o << "Finalizata";
     else
         o << "IMPOSIBILA";
-    o << endl << "###Timp ramas: " << c.timp_ramas << " ticuri###" << endl;
+    cout << endl;
     return o;
 }
 
