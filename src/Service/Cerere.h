@@ -36,4 +36,5 @@ class Cerere
         Tehnician* get_tehnician(){return tehnician_asignat;};
         double get_pret(){return pret;};
         void set_status(string s){status = s;};
+        void set_tehnician(Tehnician* t){tehnician_asignat = t;};
 };  

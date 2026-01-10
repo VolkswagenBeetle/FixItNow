@@ -54,6 +54,7 @@ void Service::dezangajeaza(int id)
         {
             delete *i;
             angajati.erase(i);
+            cout << "Angajat sters.";
             break;
         }
     }
@@ -411,7 +412,7 @@ void Service::afisare_status_curent()
             cout << "           [ACTIVA]";
             cout << endl
                  << " | Timp ramas: " << c->get_timp_ramas() << " ticuri" << endl
-                 << " | Pret: " << c->get_pret();
+                 << " | Pret: " << c->get_pret() << endl << endl;
         }
     }
     cout << "-----Cereri in asteptare-----" << endl << endl;
@@ -661,7 +662,7 @@ void Service::cerere_noua()
     clear_screen();
     afisare_lista_electrocasnice();
     cout << "Introduceti cererea noua: " << endl;
-    cout << "(Tip[Televizor, Frigider, MasinaSpalat],Marca,Model,An fabricatie,Specificatie[Diagonala, Capacitate, Congelator],Complexitate[0-5])" << endl;
+    cout << "(Tip[Televizor, Frigider, MasinaSpalat],Marca,Model,An fabricatie,Specificatie[Diagonala, Congelator, Capacitate],Complexitate[0-5])" << endl;
     string data;
     getline(cin, data);
     vector<string> date;
@@ -754,7 +755,7 @@ void Service::meniu_angajati()
             case 1:
                 clear_screen();
                 cout << "Introduceti datele angajatului: " << endl;
-                cout << "(Tip,Nume,Prenume,CNP,zi_angajare,luna_angajare,an_angajare,Oras)" << endl;
+                cout << "(Tip[Tehnician, Receptioner, Supervizor],Nume,Prenume,CNP,zi_angajare,luna_angajare,an_angajare,Oras)" << endl;
                 getline(cin, data);
                 date = split(data, ',');
                 cout << endl;
@@ -889,6 +890,8 @@ void Service::meniu_angajati()
                             {
                                 if ((*j)->get_tehnician()->get_ID() == id_cautat)
                                 {   
+                                    (*j)->set_status("DEPUSA");
+                                    (*j)->set_tehnician(nullptr);
                                     cereri_depuse.push_back(*j);
                                     j = cereri_asignate.erase(j);
                                 }
@@ -914,9 +917,7 @@ void Service::meniu_angajati()
                                     r->adauga_lista_ID(k);
                             }                                  
                         }
-                        delete *i;
-                        angajati.erase(i);
-                        cout << "Angajat sters.";
+                        dezangajeaza((*i)->get_ID());
                         break;
                     }
                 }
@@ -997,7 +998,7 @@ void Service::meniu_electrocasnice()
             case 1:
                 clear_screen();
                 cout << "Introduceti datele aparatului: " << endl;
-                cout << "(Tip,Marca,Model,An fabricatie,Pret catalog,Specificatie)" << endl;
+                cout << "(Tip[Televizor, Frigider, MasinaSpalat],Marca,Model,An fabricatie,Pret catalog,Specificatie[Diagonala, Congelator, Capacitate])" << endl;
                 getline(cin, data);
                 date = split(data, ',');
                 cout << endl;
@@ -1112,7 +1113,7 @@ void Service::meniu()
                 clear_screen();
                 cout << "Introduceti numele testului (normal, date_invalide, echilibru, lipsa_personal): " << endl;
                 cin >> nume_fisier;
-                nume_fisier = "/mnt/c/C++ Projects/Proiect_POO/tests/" + nume_fisier + ".csv";
+                nume_fisier = "../tests/" + nume_fisier + ".csv";
                 cout << endl;
                 incarca_date(nume_fisier);
                 cin.ignore(1000, '\n');
@@ -1124,8 +1125,6 @@ void Service::meniu()
                 if (min_angajati())
                 {
                     int nr_ticuri = validare_int("Introduceti numarul de ticuri: ");
-                    cin >> nr_ticuri;
-                    cout << endl;
                     for (int i = 0; i < nr_ticuri; i++)
                         simuleaza_tic();
                 }

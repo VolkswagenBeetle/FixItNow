@@ -1,11 +1,11 @@
-Supervizor,Sef,Mare,1800101123456,01,01,2010,Bucuresti
-Receptioner,Recep,Unu,2900101123456,01,01,2020,Bucuresti
-Tehnician,Tech,Alfa,1900101123456,01,01,2022,Bucuresti,Televizor Test
-Tehnician,Tech,Beta,1910101123456,01,01,2022,Bucuresti,Televizor Test
-Tehnician,Tech,Gamma,1920101123456,01,01,2022,Bucuresti,Televizor Test
-Televizor,Test,ModelX,2024,1000,100
-Televizor,Test,ModelX,2024,1000,100,5
-Televizor,Test,ModelX,2024,1000,100,5
-Televizor,Test,ModelX,2024,1000,100,5
-Televizor,Test,ModelX,2024,1000,100,5
-Televizor,Test,ModelX,2024,1000,100,5
+Supervizor,Tamas,Gabi,1830130416477,01,01,2010,Bucuresti
+Receptioner,Dragus,Denis,1830130416477,01,01,2020,Bucuresti
+Tehnician,Unu,Unu,1830130416477,01,01,2022,Bucuresti,Televizor Acelasi
+Tehnician,Doi,Doi,1830130416477,01,01,2022,Bucuresti,Televizor Acelasi
+Tehnician,Trei,Trei,1830130416477,01,01,2022,Bucuresti,Televizor Acelasi
+Televizor,Acelasi,Model,2024,1000,100
+Televizor,Acelasi,Model,2024,1000,100,5
+Televizor,Acelasi,Model,2024,1000,100,5
+Televizor,Acelasi,Model,2024,1000,100,5
+Televizor,Acelasi,Model,2024,1000,100,5
+Televizor,Acelasi,Model,2024,1000,100,5
