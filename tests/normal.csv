@@ -1,0 +1,11 @@
+Supervizor,Ionescu,Maria,2710917158093,12,04,2015,Bucuresti
+Receptioner,Popescu,Ion,1900101123457,01,05,2023,Brasov
+Tehnician,Radu,Dan,1850825123459,15,06,2022,Bucuresti,Televizor Samsung,Frigider Arctic
+Tehnician,Marin,Elena,2950303123452,10,10,2023,Bucuresti,MasinaSpalat Whirlpool
+Tehnician,Dobre,Vlad,1990505123456,20,01,2022,Ploiesti,Televizor Sony,Frigider Beko
+Televizor,Samsung,QLED_4K,2023,4500,138
+Frigider,Arctic,FrostFree,2022,2000,1
+MasinaSpalat,Whirlpool,EcoWash,2021,2500,8
+Televizor,Samsung,QLED_4K,2023,4500,138,3
+Frigider,Arctic,FrostFree,2022,2000,1,5
+MasinaSpalat,Whirlpool,EcoWash,2021,2500,8,2

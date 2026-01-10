@@ -20,7 +20,8 @@ class Cerere
         double pret;
     public:
         int getID(){return ID;};
-        void set_pret(double);
+        void set_pret(double p){pret = p;};
+        void set_pret_produs(double p){ec->set_pret(p);};
         double get_timp_ramas(){return timp_ramas;};
         string get_status(){return status;};
         string get_timestamp(){return timestamp;};

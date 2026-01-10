@@ -1,6 +1,6 @@
 #include "Service.h"
 
-#define DELAY 0
+#define DELAY 1
 
 Service* Service::service = nullptr;
 
@@ -114,6 +114,7 @@ void Service::adauga_cerere(Cerere* c)
     }
     c->set_pret(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
     c->set_pret(c->calculeaza_pret());
+    c->set_pret_produs(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
     cereri_depuse.push_back(c);
     cout << c->get_timestamp() << "    Cerere inregistrata (ID: " << c->getID();
     cout << ") " << c->getElectrocasnic()->getTip() << ' ' << c->getElectrocasnic()->getMarca();
@@ -123,6 +124,11 @@ void Service::adauga_cerere(Cerere* c)
         {
             receptioneri_disponibili.push_back((Receptioner*)i);
         }
+    if (receptioneri_disponibili.empty())
+    {
+        cout << "EROARE: Nu exista receptioneri." << endl;
+        return; 
+    }
     int index = c->getID() % receptioneri_disponibili.size();
     Receptioner* r = receptioneri_disponibili[index];
     r->adauga_lista_ID(c->getID());
@@ -217,6 +223,7 @@ void Service::afiseaza_tic()
 
 void Service::simuleaza_tic()
 {
+    this_thread::sleep_for(chrono::seconds(DELAY));
     if (!min_angajati())
     {
         cout << "Atentie! Nu sunt suficienti angajati!" << endl;
@@ -656,20 +663,32 @@ void Service::cerere_noua()
     getline(cin, data);
     vector<string> date;
     date = split(data, ',');
-    if (date.size() < 7)
+    if (date.size() < 6)
     {
         cout << "EROARE: Date insuficiente" << endl;
         cout << endl << "[Apasati ENTER pentru a continua...]";
+        cin.get();
         return;
     }
+    if (date.size() == 6)
+    {
+        date.push_back("");
+            for (int i = 5; i >= 4; i--) 
+            {
+                date[i + 1] = date[i];
+            }
+            date[4] = "0"; 
+    }
+    string date_nou="";
+    for (int i = 0; i < 6; i++) 
+            date_nou += date[i] + ",";
+    date_nou.pop_back();
     try
-        {   
+        {  
             Electrocasnic* e;
-            e = ElectrocasnicFactory::creareElectrocasnic(data);
+            e = ElectrocasnicFactory::creareElectrocasnic(date_nou);
             Cerere* c = new Cerere(e, stoi(date[6]));
             adauga_cerere(c);
-            if(exista_in_catalog(e))
-                cout << "Cerere adaugata." << endl;
         }
         catch(const std::exception& e)
         {
@@ -776,9 +795,21 @@ void Service::meniu_angajati()
                 break;
             case 2:
                 clear_screen();
+                if (angajati.empty())
+                {
+                    cout << "Nu exista angajati!" << endl;
+                    wait_enter();
+                    break;
+                }
                 afisare_lista_angajati();
                 cout << "Alegeti ID-ul: ";
-                cin >> id_cautat;
+                if (!(cin >> id_cautat))
+                {
+                    cout << endl << "EROARE: ID-ul trebuie sa fie un numar!" << endl;
+                    cin.clear(); 
+                    wait_enter();
+                    break; 
+                }
                 clear_screen();
                 gasit = false;
                 for (auto& i : angajati)
@@ -792,6 +823,7 @@ void Service::meniu_angajati()
                 if (!gasit)
                 {
                     cout << "EROARE: ID-ul nu a fost gasit";
+                    wait_enter();
                     break;
                 }
                 cout << *a << endl << endl
@@ -990,6 +1022,7 @@ void Service::meniu_electrocasnice()
                     {
                         try
                         {
+                            e = ElectrocasnicFactory::creareElectrocasnic(data);
                             adauga_electrocasnic(e);
                         }
                         catch(const std::exception& e)
@@ -1091,9 +1124,9 @@ void Service::meniu()
 
             case 1:
                 clear_screen();
-                cout << "Introduceti numarul testului: ";
+                cout << "Introduceti numele testului (normal, date_invalide, echilibru, lipsa_personal): " << endl;
                 cin >> nume_fisier;
-                nume_fisier = "/mnt/c/C++ Projects/Proiect_POO/tests/test" + nume_fisier + ".csv";
+                nume_fisier = "/mnt/c/C++ Projects/Proiect_POO/tests/" + nume_fisier + ".csv";
                 cout << endl;
                 incarca_date(nume_fisier);
                 wait_enter();

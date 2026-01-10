@@ -1,0 +1,11 @@
+Supervizor,Admin,Sef,1900101123456,01,01,2020,Bucuresti
+Receptioner,Valid,Om,2950303123456,01,01,2021,Bucuresti
+Tehnician,Tech,Unu,1850825123456,01,01,2021,Bucuresti,Televizor Samsung
+Tehnician,Tech,Doi,1990505123456,01,01,2021,Bucuresti,Televizor Samsung
+Tehnician,Tech,Trei,1920717123456,01,01,2021,Bucuresti,Televizor Samsung
+Tehnician,Bad,CNP_Scurt,12345,01,01,2023,Bucuresti,Televizor LG
+Tehnician,Bad,CNP_CifraControl,1990101000001,01,01,2023,Bucuresti,Televizor LG
+Receptioner,Copil,Mic,5150101123456,01,01,2024,Bucuresti
+Televizor,Samsung,QLED_ModelBun,2023,4000,100
+Televizor,NonExistent,Fantoma,2020,1000,100,3
+Televizor,Samsung,QLED_ModelBun,2023,4000,100,0

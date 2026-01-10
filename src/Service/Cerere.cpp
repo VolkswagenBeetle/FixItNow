@@ -21,11 +21,6 @@ Cerere::~Cerere()
     if (ec != nullptr) delete ec;
 }
 
-void Cerere::set_pret(double p)
-{
-    pret = p;
-}
-
 void Cerere::asigneaza_tehnician(Tehnician *tech)
 {
     if(status != "IMPOSIBIL")
@@ -59,6 +54,7 @@ ostream& operator<<(ostream& o, const Cerere& c) {
     else if (c.status == "FINALIZATA") o << "Finalizata";
     else
         o << "IMPOSIBILA";
+    o << endl << *c.ec;
     cout << endl;
     return o;
 }

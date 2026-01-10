@@ -5,7 +5,7 @@ Frigider::Frigider(string mc, string md, int a, double p, bool c)
 
 void Frigider::afisare(ostream& o) const
 {
-    o << "-----Frigider-----" << endl;
+    o << "---Frigider---" << endl;
     Electrocasnic::afisare(o);
     o << "Frigiderul ";
     if (congelator)

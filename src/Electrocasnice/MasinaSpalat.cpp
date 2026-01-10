@@ -5,7 +5,7 @@ MasinaSpalat::MasinaSpalat(string mc, string md, int a, double p, double c)
 
  void MasinaSpalat::afisare(ostream& o) const
 {
-    o << "-----MASINA DE SPALAT-----" << endl;
+    o << "---Masina de spalat---" << endl;
     Electrocasnic::afisare(o);
     o << "Capacitate: " << capacitate << endl;
 }

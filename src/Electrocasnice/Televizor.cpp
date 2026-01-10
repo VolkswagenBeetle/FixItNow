@@ -5,7 +5,7 @@ Televizor::Televizor(string mc, string md, int a, double p, double d)
 
  void Televizor::afisare(ostream& o) const
 {
-    o << "-----Televizor-----" << endl;
+    o << "---Televizor---" << endl;
     Electrocasnic::afisare(o);
     o << "Diagonala: " << diagonala << endl;
 }
