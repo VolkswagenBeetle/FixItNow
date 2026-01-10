@@ -185,7 +185,10 @@ void Service::afisare_lista_electrocasnice()
 {
     cout << endl << "-----CATALOG-----" << endl << endl;
     for (auto i : electrocasnice)
-        cout << "---" << *i << endl;
+    {
+        i->Electrocasnic::afisare(cout);
+        cout << endl;
+    }
 }
 
 bool Service::min_angajati()
@@ -223,7 +226,7 @@ void Service::afiseaza_tic()
 
 void Service::simuleaza_tic()
 {
-    this_thread::sleep_for(chrono::seconds(DELAY));
+    this_thread::sleep_for(chrono::milliseconds(200));
     if (!min_angajati())
     {
         cout << "Atentie! Nu sunt suficienti angajati!" << endl;
@@ -408,7 +411,7 @@ void Service::afisare_status_curent()
             cout << "           [ACTIVA]";
             cout << endl
                  << " | Timp ramas: " << c->get_timp_ramas() << " ticuri" << endl
-                 << " | Pret: " << c->get_pret() << " ticuri" << endl << endl;
+                 << " | Pret: " << c->get_pret();
         }
     }
     cout << "-----Cereri in asteptare-----" << endl << endl;
@@ -488,12 +491,12 @@ void Service::afisare_produse_aruncate()
 
 void Service::generare_raport_top_3()
 {
+    ofstream g("../raport_top3.csv");
     if (!min_angajati())
     {
         cout << "Nu a putut fi generat raportul top 3: Nu sunt suficienti angajati!" << endl; 
         return;
     }
-    ofstream g("../raport_top3.csv");
     vector <Tehnician*> tehnicieni;
     for (auto& angajat : angajati)
     {
@@ -542,12 +545,13 @@ void Service::generare_raport_top_3()
 void Service::generare_raport_electrocasnice()
 {
     bool schimba;
-    if (cereri_depuse.size() > 2)
+    ofstream g("../cereri_asteptare.csv");
+    vector<Cerere*> cereri_aux = cereri_depuse;
+    if (cereri_aux.size() > 2)
     {
-        ofstream g("../cereri_asteptare.csv");
         Cerere* aux;
-        for (auto i = cereri_depuse.begin(); i != cereri_depuse.end() - 1; i++)
-            for (auto j = i + 1; j != cereri_depuse.end(); j++)
+        for (auto i = cereri_aux.begin(); i != cereri_aux.end() - 1; i++)
+            for (auto j = i + 1; j != cereri_aux.end(); j++)
             {
                 schimba = false;
                 if ((*i)->getElectrocasnic()->getTip() > (*j)->getElectrocasnic()->getTip())
@@ -567,7 +571,7 @@ void Service::generare_raport_electrocasnice()
             }
         string last_tip = "";
         string last_marca = "";
-        for (auto c : cereri_depuse)
+        for (auto c : cereri_aux)
         {
             string tip_crt = c->getElectrocasnic()->getTip();
             string marca_crt = c->getElectrocasnic()->getMarca();
@@ -585,7 +589,7 @@ void Service::generare_raport_electrocasnice()
             }
             g << "      " << model_crt << " (ID: " << c->getID() << ")" << endl;
         }
-            g.close();
+        g.close();
     }
     cout << "Raport cereri asteptare generat." << endl;
 }
@@ -596,8 +600,8 @@ void Service::generare_rapoarte()
 
     if (!cereri_asignate.empty())
     {
-        int durata;
         ofstream g("../tehnician_durata.csv");
+        int durata;
         int Max = -1;
         Tehnician* t;
         for (auto& i : cereri_asignate)
@@ -649,16 +653,15 @@ void Service::afisare_lista_cereri()
 
 void wait_enter() {
     cout << endl << "[Apasati ENTER pentru a continua...]";
-    cin.ignore(1000, '\n');
     cin.get();
 }
 
 void Service::cerere_noua()
 {
     clear_screen();
-    cin.ignore();
+    afisare_lista_electrocasnice();
     cout << "Introduceti cererea noua: " << endl;
-    cout << "(Tip,Marca,Model,An fabricatie,Specificatie[Diagonala, Capacitate, Congelator],Complexitate)" << endl;
+    cout << "(Tip[Televizor, Frigider, MasinaSpalat],Marca,Model,An fabricatie,Specificatie[Diagonala, Capacitate, Congelator],Complexitate[0-5])" << endl;
     string data;
     getline(cin, data);
     vector<string> date;
@@ -688,6 +691,8 @@ void Service::cerere_noua()
             Electrocasnic* e;
             e = ElectrocasnicFactory::creareElectrocasnic(date_nou);
             Cerere* c = new Cerere(e, stoi(date[6]));
+            c->set_pret(c->calculeaza_pret());
+            c->set_pret_produs(get_pret_catalog(c->getElectrocasnic()->getTip(), c->getElectrocasnic()->getMarca()));
             adauga_cerere(c);
         }
         catch(const std::exception& e)
@@ -715,7 +720,6 @@ void Service::afisare_optiuni()
     cout << "│8. Lista cereri              │" << endl << "│                             │" << endl;
     cout << "│9. Afisare status curent     │" << endl;
     cout << "└─────────────────────────────┘" << endl;
-    cout << endl << " > Introduceti optiunea dvs: ";
 }
 
 void Service::meniu_angajati()
@@ -729,8 +733,6 @@ void Service::meniu_angajati()
     bool ruleaza = true;
     while (ruleaza)
     {
-    try
-        {
             clear_screen();
             cout << "      ┌────────────────┐" << endl;
             cout << "      │ MENIU ANGAJATI │" << endl;
@@ -742,15 +744,8 @@ void Service::meniu_angajati()
             cout << "│3. Sterge angajat            │" << endl << "│                             │" << endl;
             cout << "│4. Cautare Angajat dupa CNP  │" << endl << "│                             │" << endl;
             cout << "│5. Afisare lista angajati    │" << endl << "│                             |" << endl;
-            cout << "└─────────────────────────────┘" << endl;
-            cout << endl << " > Introduceti optiunea dvs: ";
-            cin >> opt;
-            if (!(opt >= 0 && opt <=5))
-                throw invalid_argument("Introduceti o optiune de la 0 la 5");
-        }    
-        catch (const invalid_argument& e) {
-            cerr << "Optiune invalida: " << e.what() << endl;
-        }
+            cout << "└─────────────────────────────┘" << endl << endl;
+            opt = validare_int(" > Introduceti optiunea dvs: ");
         switch (opt)
         {
             case 0:
@@ -758,7 +753,6 @@ void Service::meniu_angajati()
                 break;
             case 1:
                 clear_screen();
-                cin.ignore();
                 cout << "Introduceti datele angajatului: " << endl;
                 cout << "(Tip,Nume,Prenume,CNP,zi_angajare,luna_angajare,an_angajare,Oras)" << endl;
                 getline(cin, data);
@@ -802,14 +796,7 @@ void Service::meniu_angajati()
                     break;
                 }
                 afisare_lista_angajati();
-                cout << "Alegeti ID-ul: ";
-                if (!(cin >> id_cautat))
-                {
-                    cout << endl << "EROARE: ID-ul trebuie sa fie un numar!" << endl;
-                    cin.clear(); 
-                    wait_enter();
-                    break; 
-                }
+                id_cautat = validare_int("Alegeti ID-ul: ");
                 clear_screen();
                 gasit = false;
                 for (auto& i : angajati)
@@ -826,30 +813,41 @@ void Service::meniu_angajati()
                     wait_enter();
                     break;
                 }
-                cout << *a << endl << endl
-                     << "1. Modifica nume" << endl << endl 
-                     << "2. Modifica prenume" << endl << endl 
-                     << "3. Modifica oras" << endl << endl;
-                cout <<" > Introduceti optiunea dvs: ";
-                cin >> opt2;
-                if (opt2 == 1)
-                {
-                    cout <<" > Introduceti numele nou: ";
-                    cin >> info_nou;
-                    a->set_nume(info_nou);
-                }
-                if (opt2 == 2)
-                {
-                    cout <<" > Introduceti prenumele nou: ";
-                    cin >> info_nou;
-                    a->set_prenume(info_nou);
-                }
-                if (opt2 == 3)
-                {
-                    cout <<" > Introduceti orasul nou: ";
-                    cin >> info_nou;
-                    a->set_oras(info_nou);
-                }
+                opt = 4;
+                    cout << *a << endl << endl
+                        << "0. Inapoi" << endl << endl 
+                        << "1. Modifica nume" << endl << endl 
+                        << "2. Modifica prenume" << endl << endl 
+                        << "3. Modifica oras" << endl << endl;
+                    cout <<" > Introduceti optiunea dvs: ";
+                    cin >> opt2;
+                    if (opt2 == 0)
+                        break;
+                    else if (opt2 == 1)
+                    {
+                        cout <<" > Introduceti numele nou: ";
+                        cin >> info_nou;
+                        a->set_nume(info_nou);
+                    }
+                    else if (opt2 == 2)
+                    {
+                        cout <<" > Introduceti prenumele nou: ";
+                        cin >> info_nou;
+                        a->set_prenume(info_nou);
+                    }
+                    else if (opt2 == 3)
+                    {
+                        cout <<" > Introduceti orasul nou: ";
+                        cin >> info_nou;
+                        a->set_oras(info_nou);
+                    }
+                    else 
+                    {
+                        cout << "Introduceti o optiune de la 0 la 5";
+                        cout << endl << "[Apasati ENTER pentru a continua...]";
+                        cin.get();
+                        break;
+                    }
                 cout << "Modificare efectuata!" << endl;
                 wait_enter();
                 break;
@@ -862,8 +860,7 @@ void Service::meniu_angajati()
                     break;
                 }
                 afisare_lista_angajati();
-                cout << "Alegeti ID-ul: ";
-                cin >> id_cautat;
+                id_cautat = validare_int("Alegeti ID-ul: ");
                 clear_screen();
                 gasit = false;
                 for (auto& i : angajati)
@@ -959,6 +956,10 @@ void Service::meniu_angajati()
                 wait_enter();
                 break;
             default:
+                clear_screen();
+                cout << "Introduceti o optiune de la 0 la 5";
+                cout << endl << "[Apasati ENTER pentru a continua...]";
+                cin.get();
                 break;
         }
     }
@@ -975,8 +976,6 @@ void Service::meniu_electrocasnice()
     bool ruleaza = true;
     while (ruleaza)
     {
-    try
-        {
             clear_screen();
             cout << "   ┌──────────────────────┐" << endl;
             cout << "   │ MENIU ELECTROCASNICE │" << endl;
@@ -988,15 +987,8 @@ void Service::meniu_electrocasnice()
             cout << "│3. Afisare catalog           │" << endl << "│                             │" << endl;
             cout << "│4. Afisare Lista reparatii   │" << endl << "│                             │" << endl;
             cout << "│5. Afisare aparate aruncate  │" << endl << "│                             |" << endl;
-            cout << "└─────────────────────────────┘" << endl;
-            cout << endl << " > Introduceti optiunea dvs: ";
-            cin >> opt;
-            if (!(opt >= 0 && opt <=5))
-                throw invalid_argument("Introduceti o optiune de la 0 la 5");
-        }    
-        catch (const invalid_argument& e) {
-            cerr << "Optiune invalida: " << e.what() << endl;
-        }
+            cout << "└─────────────────────────────┘" << endl << endl;
+            opt = validare_int(" > Introduceti optiunea dvs: ");
         switch (opt)
         {
             case 0:
@@ -1004,7 +996,6 @@ void Service::meniu_electrocasnice()
                 break;
             case 1:
                 clear_screen();
-                cin.ignore();
                 cout << "Introduceti datele aparatului: " << endl;
                 cout << "(Tip,Marca,Model,An fabricatie,Pret catalog,Specificatie)" << endl;
                 getline(cin, data);
@@ -1045,7 +1036,6 @@ void Service::meniu_electrocasnice()
                 afisare_lista_electrocasnice();
                 cout << "Alegeti marca si modelul: " << endl;
                 cout << "(Marca Model)" << endl << endl;
-                cin.get();
                 getline(cin, data);
                 clear_screen();
                 gasit = false;
@@ -1093,6 +1083,10 @@ void Service::meniu_electrocasnice()
                 wait_enter();
                 break;
             default:
+                clear_screen();
+                cout << "Introduceti o optiune de la 0 la 5";
+                cout << endl << "[Apasati ENTER pentru a continua...]";
+                cin.get();
                 break;
         }
     }
@@ -1106,16 +1100,8 @@ void Service::meniu()
     {
         clear_screen();
         afisare_optiuni();
-        int opt; 
-        try
-        {
-            cin >> opt;
-            if (!(opt >= 0 && opt <=6))
-                throw invalid_argument("Introduceti o optiune de la 0 la 6");
-        }    
-        catch (const invalid_argument& e) {
-            cerr << "Optiune invalida: " << e.what() << endl;
-        }
+        int opt;
+        opt = validare_int(" > Introduceti optiunea dvs: "); 
         switch (opt)
         {
             case 0:
@@ -1129,6 +1115,7 @@ void Service::meniu()
                 nume_fisier = "/mnt/c/C++ Projects/Proiect_POO/tests/" + nume_fisier + ".csv";
                 cout << endl;
                 incarca_date(nume_fisier);
+                cin.ignore(1000, '\n');
                 wait_enter();
                 break;
 
@@ -1136,8 +1123,7 @@ void Service::meniu()
                 clear_screen();
                 if (min_angajati())
                 {
-                    int nr_ticuri{0};
-                    cout <<"Introduceti numarul de ticuri: ";
+                    int nr_ticuri = validare_int("Introduceti numarul de ticuri: ");
                     cin >> nr_ticuri;
                     cout << endl;
                     for (int i = 0; i < nr_ticuri; i++)
@@ -1188,7 +1174,11 @@ void Service::meniu()
                 break;
 
             default:
-            cout << "Optiune invalida!";
+                clear_screen();
+                cout << "Optiune invalida!" << endl;
+                cout << endl << "[Apasati ENTER pentru a continua...]";
+                cin.get();
+                break;
         }
     }
 }

@@ -21,6 +21,7 @@
 #include <chrono>
 #include "../misc/clearscreen.h"
 #include <map>
+#include "../misc/validare_int.h"
 
 using namespace std;
 

@@ -53,7 +53,7 @@ ostream& operator<<(ostream& o, const Cerere& c) {
     }
     else if (c.status == "FINALIZATA") o << "Finalizata";
     else
-        o << "IMPOSIBILA";
+        o << "IMPOSIBIL";
     o << endl << *c.ec;
     cout << endl;
     return o;
